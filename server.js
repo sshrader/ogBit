@@ -264,14 +264,14 @@ async function createMetadata(req, res) {
 // Reads a launch transaction from the chain and checks it: it succeeded, the new coin signed it, and it used the pump.fun program.
 // Returns the wallet that paid for it (the first signer).
 async function verifyLaunch(c, sig, mint) {
-  let tx = null;
+  let tx = null, lastErr = '';
   const until = Date.now() + 30000; // never hold the page longer than this, a slow RPC must not leave the launch log hanging
   for (let i = 0; i < 6 && !tx && Date.now() < until; i++) {
     try { tx = await rpc(c, 'getTransaction', [sig, { encoding: 'json', commitment: 'confirmed', maxSupportedTransactionVersion: 0 }], 1); }
-    catch (e) { tx = null; }
+    catch (e) { tx = null; lastErr = String((e && e.message) || e).slice(0, 120); console.log('verifyLaunch: ' + c.cluster + ' RPC ' + rpcUrl(c).replace(/\/\/.*@|[?].*$/g, '//') + ' said: ' + lastErr); }
     if (!tx) await new Promise((ok) => setTimeout(ok, RETRY_MS));
   }
-  if (!tx || (tx.meta && tx.meta.err)) return { error: 'Could not find that launch on ' + c.cluster + '. If it just went through, try again in a few seconds.' };
+  if (!tx || (tx.meta && tx.meta.err)) return { error: 'Could not find that launch on ' + c.cluster + (lastErr ? ' (the network node said: ' + lastErr + ')' : '') + '. If it just went through, try again in a few seconds.' };
   const msg = tx.transaction && tx.transaction.message;
   let keys = ((msg && msg.accountKeys) || []).slice();
   if (tx.meta && tx.meta.loadedAddresses) keys = keys.concat(tx.meta.loadedAddresses.writable || [], tx.meta.loadedAddresses.readonly || []);
