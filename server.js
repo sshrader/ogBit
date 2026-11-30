@@ -264,14 +264,28 @@ async function createMetadata(req, res) {
 // Reads a launch transaction from the chain and checks it: it succeeded, the new coin signed it, and it used the pump.fun program.
 // Returns the wallet that paid for it (the first signer).
 async function verifyLaunch(c, sig, mint) {
-  let tx = null, lastErr = '';
+  // Ask the configured node first, then the public one for this network, so one lagging or wrong node cannot block a listing.
+  const urls = [rpcUrl(c)];
+  const pub = c.cluster === 'devnet' ? 'https://api.devnet.solana.com' : 'https://api.mainnet-beta.solana.com';
+  if (!urls.includes(pub)) urls.push(pub);
+  const host = (u) => { try { return new URL(u).host; } catch (e) { return 'rpc'; } };
+  let tx = null, why = '';
   const until = Date.now() + 30000; // never hold the page longer than this, a slow RPC must not leave the launch log hanging
-  for (let i = 0; i < 6 && !tx && Date.now() < until; i++) {
-    try { tx = await rpc(c, 'getTransaction', [sig, { encoding: 'json', commitment: 'confirmed', maxSupportedTransactionVersion: 0 }], 1); }
-    catch (e) { tx = null; lastErr = String((e && e.message) || e).slice(0, 120); console.log('verifyLaunch: ' + c.cluster + ' RPC ' + rpcUrl(c).replace(/\/\/.*@|[?].*$/g, '//') + ' said: ' + lastErr); }
+  for (let i = 0; i < 8 && !tx && Date.now() < until; i++) {
+    for (const u of urls) {
+      try {
+        const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getTransaction', params: [sig, { encoding: 'json', commitment: 'confirmed', maxSupportedTransactionVersion: 0 }] }), signal: AbortSignal.timeout(8000) });
+        const j = await r.json();
+        if (j.error) why = host(u) + ' said: ' + String(j.error.message || 'error').slice(0, 100);
+        else if (!j.result) why = host(u) + ' has no record of this transaction yet';
+        else { tx = j.result; break; }
+      } catch (e) { why = host(u) + ' did not answer (' + String((e && e.message) || e).slice(0, 60) + ')'; }
+      console.log('verifyLaunch ' + c.cluster + ': ' + why);
+    }
     if (!tx) await new Promise((ok) => setTimeout(ok, RETRY_MS));
   }
-  if (!tx || (tx.meta && tx.meta.err)) return { error: 'Could not find that launch on ' + c.cluster + (lastErr ? ' (the network node said: ' + lastErr + ')' : '') + '. If it just went through, try again in a few seconds.' };
+  if (tx && tx.meta && tx.meta.err) return { error: 'That transaction failed on ' + c.cluster + ' (' + JSON.stringify(tx.meta.err).slice(0, 80) + '), so there is nothing to list.' };
+  if (!tx) return { error: 'Could not find that launch on ' + c.cluster + ' (' + why + '). If it just went through, try again in a few seconds.' };
   const msg = tx.transaction && tx.transaction.message;
   let keys = ((msg && msg.accountKeys) || []).slice();
   if (tx.meta && tx.meta.loadedAddresses) keys = keys.concat(tx.meta.loadedAddresses.writable || [], tx.meta.loadedAddresses.readonly || []);
