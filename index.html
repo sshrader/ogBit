@@ -239,7 +239,7 @@
     });
   }
   function step(t){var s={t:t,d:'',st:'run'};steps.push(s);drawLog();return function(stt,d,href){s.st=stt;s.d=d||'';s.href=href||'';drawLog()}}
-  function post(path,body,token){return fetch(path,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},token?{Authorization:'Bearer '+token}:{}),body:JSON.stringify(body||{})}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok,status:r.status,json:j}})})}
+  function post(path,body,token){var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},45000);return fetch(path,{method:'POST',signal:ac.signal,headers:Object.assign({'Content-Type':'application/json'},token?{Authorization:'Bearer '+token}:{}),body:JSON.stringify(body||{})}).then(function(r){clearTimeout(tm);return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok,status:r.status,json:j}})},function(){clearTimeout(tm);return{ok:false,status:0,json:{error:'The server took too long to confirm the launch.'}}})}
   function b64(u8){var s='';for(var i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s)}
 
   $('air').addEventListener('click',async function(){

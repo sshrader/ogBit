@@ -85,9 +85,9 @@ function clientIp(req) {
   return parts[parts.length - 1] || req.socket.remoteAddress || 'unknown';
 }
 
-async function rpc(c, method, params) {
+async function rpc(c, method, params, tries = 3) {
   let last;
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < tries; i++) {
     try {
       const r = await fetch(rpcUrl(c), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal: AbortSignal.timeout(12000) });
       if (r.status === 429 || r.status >= 500) { last = new Error('RPC ' + r.status); await new Promise((ok) => setTimeout(ok, 400 * (i + 1))); continue; }
@@ -265,8 +265,9 @@ async function createMetadata(req, res) {
 // Returns the wallet that paid for it (the first signer).
 async function verifyLaunch(c, sig, mint) {
   let tx = null;
-  for (let i = 0; i < 6 && !tx; i++) {
-    try { tx = await rpc(c, 'getTransaction', [sig, { encoding: 'json', commitment: 'confirmed', maxSupportedTransactionVersion: 0 }]); }
+  const until = Date.now() + 30000; // never hold the page longer than this, a slow RPC must not leave the launch log hanging
+  for (let i = 0; i < 6 && !tx && Date.now() < until; i++) {
+    try { tx = await rpc(c, 'getTransaction', [sig, { encoding: 'json', commitment: 'confirmed', maxSupportedTransactionVersion: 0 }], 1); }
     catch (e) { tx = null; }
     if (!tx) await new Promise((ok) => setTimeout(ok, RETRY_MS));
   }
