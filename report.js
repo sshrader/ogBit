@@ -1,5 +1,5 @@
 'use strict';
-// The agent's status report for its coin. It only reads the public numbers the server already fetched from the chain
+// The status report for a coin. It only reads the public numbers the server already fetched from the chain
 // and turns them into plain sentences. It does not predict anything, and it does not trade or move funds.
 
 const fmt = (n, d) => Number(n).toLocaleString('en-US', { maximumFractionDigits: d == null ? 2 : d });
@@ -44,7 +44,7 @@ const ABILITY_FN = {
   WARDEN(c) {
     const { oc, cv } = c;
     if (!cv) return [{ level: 'info', text: 'Sell Impact could not read the curve just now.' }];
-    if (cv.complete) return [{ level: 'info', text: 'The coin has graduated, so its liquidity now sits in a pool that this agent cannot read yet.' }];
+    if (cv.complete) return [{ level: 'info', text: 'The coin has graduated, so its liquidity now sits in a pool that ogBit cannot read yet.' }];
     if (cv.vSol == null || !oc.supply) return [{ level: 'info', text: 'Sell Impact needs the curve’s reserves and could not read them.' }];
     const o = [{ level: 'info', text: 'The curve holds about ' + fmt(cv.raisedSol, 2) + ' SOL of real liquidity.' }];
     const sell = (pct) => { const amt = pct / 100 * oc.supply, k = cv.vSol * cv.vTok, out = cv.vSol - k / (cv.vTok + amt), after = (cv.vSol - out) / (cv.vTok + amt), drop = (1 - after / (cv.vSol / cv.vTok)) * 100; return { out: Math.min(out, cv.raisedSol), drop }; };
@@ -129,10 +129,11 @@ const ABILITY_FN = {
     return [{ level: 'info', text: 'The coin ' + parts.join('; ') + '.' + (launched ? ' It launched ' + ago(now - launched) + '.' : '') + (flags ? ' ' + flags + ' thing' + (flags === 1 ? ' is' : 's are') + ' worth a closer look.' : ' Nothing stands out.') }];
   },
 };
+const CHECK_LABEL = { AUDITOR: 'Authority audit', HUNTER: 'Launch block', WARDEN: 'Sell impact', SCOUT: 'Holders', ANALYST: 'Market cap', SENTRY: 'Dev watch', COURIER: 'Records', ARCHIVIST: 'Milestones', NAVIGATOR: 'Graduation', MECHANIC: 'Self-check', SCRIBE: 'Plain brief' };
 function abilityReport(role, c) {
   if (role === 'FLAGSHIP') {
     const lines = [];
-    for (const r of Object.keys(ABILITY_FN)) { const l = ABILITY_FN[r](c); if (l.length) lines.push({ level: l.some((x) => x.level === 'warn') ? 'warn' : l[0].level, text: r[0] + r.slice(1).toLowerCase() + ': ' + l[0].text }); }
+    for (const r of Object.keys(ABILITY_FN)) { const l = ABILITY_FN[r](c); if (l.length) lines.push({ level: l.some((x) => x.level === 'warn') ? 'warn' : l[0].level, text: (CHECK_LABEL[r] || r) + ': ' + l[0].text }); }
     return lines;
   }
   const fn = ABILITY_FN[role];
@@ -174,7 +175,7 @@ function statusReport(agent, coin, onchain, now, watch) {
   const sorted = lines.map((l, i) => ({ l, i })).sort((a, b) => (order(a.l) - order(b.l)) || (a.i - b.i)).map((x) => x.l);
   const warns = sorted.filter((l) => l.level === 'warn').length;
   const status = warns ? 'attention' : 'steady';
-  const who = agent ? agent.name + ' (' + agent.role.toLowerCase() + ')' : 'The agent';
+  const who = agent ? (agent.role === 'REPORT' ? agent.name : agent.name + ' (' + agent.role.toLowerCase() + ')') : 'ogBit';
   const headline = warns ? who + ' has ' + warns + ' thing' + (warns === 1 ? '' : 's') + ' to flag.' : who + ' sees nothing to flag.';
   const nowMs = now || Date.now();
   const ability = agent && agent.ability ? { name: agent.ability.name, does: agent.ability.does, lines: abilityReport((agent.ability && agent.ability.fn) || agent.role, { oc, cv, w: watch || null, now: nowMs, launched: coin && coin.launchedAt }) } : null;

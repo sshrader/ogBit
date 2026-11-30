@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Coin · ogBit</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<div class="topbar"><div class="in">
-  <a class="brand" href="/" aria-label="ogBit home">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f7931a"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#cg)" stroke="#9b5200" stroke-width="3"/><circle cx="32" cy="32" r="22" fill="none" stroke="#b86a08" stroke-width="2"/><polygon points="32,15 46.500,23.500 46.500,40.500 32,49 17.500,40.500 17.500,23.500" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#fff3d6"/><ellipse cx="26" cy="19" rx="14" ry="7" fill="#fff" opacity=".28" transform="rotate(-25 26 19)"/></svg>
-    <span class="name"><b>og</b>Bit<span class="net" id="net">devnet</span><span class="tag">the original coin launchpad</span></span>
-  </a>
-  <span class="grow"></span>
-  <a class="back" href="/">&larr; All coins</a>
-</div></div>
-<div class="sheet">
-<div class="main">
-<div id="err" class="panel plain"><b>That coin is not on ogBit.</b><p class="note">Only coins launched here have a page. <a href="/">Back to the coins</a>.</p></div>
+<div class="band">
+  <a href="/"><h1><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f7931a"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#cg)" stroke="#9b5200" stroke-width="3"/><circle cx="32" cy="32" r="22" fill="none" stroke="#b86a08" stroke-width="2"/><polygon points="32,15 46.5,23.5 46.5,40.5 32,49 17.5,40.5 17.5,23.5" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#fff3d6"/></svg>ogBit Coin Launchpad</h1></a>
+  <p>Create a Pump.fun coin in a few steps</p>
+</div>
+<div class="card coin">
+  <div class="toprow">
+    <div class="nav"><a href="/">Create Coin</a><a href="/#launches">Launches</a><a href="/#fees">Creator Fees</a><a href="/#guide">Launch Guide</a></div>
+    <div class="side"><span class="net">Network <b id="net">Solana Devnet</b></span></div>
+  </div>
+  <div class="body">
+<div id="err" class="welcome"><b>That coin is not on ogBit.</b><p>Only coins launched here have a page. <a href="/#launches">See the Launches list</a>.</p></div>
 
 <div id="page" hidden>
   <section class="hero">
@@ -29,32 +29,33 @@
       <div class="tick" id="tick"></div>
       <div class="chips" id="chips"></div>
       <p class="desc" id="desc"></p>
-      <div class="row" id="links"></div>
+      <div class="row" id="links" style="margin-top:0"></div>
     </div>
   </section>
 
-  <h2>Coin badge report</h2>
-  <div class="panel agentbox" id="agentbox"></div>
+  <h2>Public numbers report</h2>
+  <div class="box agentbox" id="agentbox"></div>
 
   <h2>Market</h2>
-  <div class="tiles" id="tiles"></div>
-  <div class="curvebox" id="curvebox">
-    <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>Bonding curve</b><span class="note" id="curvetxt"></span></div>
-    <div class="bar"><div id="curvebar" style="width:0"></div></div>
+  <div class="box"><div class="tiles" id="tiles"></div>
+    <div id="curvebox" style="margin-top:10px">
+      <div class="row" style="justify-content:space-between;margin:0 0 4px"><b>Bonding curve</b><span class="note" id="curvetxt"></span></div>
+      <div class="bar"><div id="curvebar" style="width:0"></div></div>
+    </div>
   </div>
 
   <h2>Top holders</h2>
-  <div class="panel scroll"><table><thead><tr><th>#</th><th>Wallet</th><th></th><th style="text-align:right">Share</th></tr></thead><tbody id="holders"></tbody></table></div>
+  <div class="box scroll"><table class="holders"><thead><tr><th>#</th><th>Wallet</th><th></th><th style="text-align:right">Share</th></tr></thead><tbody id="holders"></tbody></table></div>
   <p class="note" id="holdnote"></p>
 
   <h2>Dev and launch</h2>
-  <div class="panel"><dl class="kv" id="dev"></dl></div>
+  <div class="box"><dl class="kv" id="dev"></dl></div>
 
-  <p class="fine">Numbers are read from the chain and refresh every minute. They describe this coin now and do not predict anything. A coin can lose all of its value, and its character has no promised value. The agent only reads and reports public numbers: it does not trade, hold funds or predict anything. ogBit does not vouch for any coin launched here. Nothing here is financial advice.</p>
+  <p class="fine">Numbers are read from the chain and refresh every minute. They describe this coin now and do not predict anything. A coin can lose all of its value. The report only reads and reports public numbers: it does not trade, hold funds or predict anything. ogBit does not vouch for any coin launched here. Nothing here is financial advice.</p>
 </div>
+  </div>
 </div>
-</div>
-<div class="foot">&copy; ogBit<span class="sep">|</span><a href="/">Home</a><span class="sep">|</span>Numbers come straight from the chain</div>
+<div class="foot"><span class="l">ogBit Coin Launchpad</span><span><a href="/">Create a coin</a></span></div>
 
 <script>
 (function(){
@@ -68,30 +69,24 @@
   function copy(btn,text){btn.onclick=function(){try{navigator.clipboard.writeText(text).then(function(){btn.textContent='Copied'},function(){btn.textContent='Select and copy'})}catch(e){btn.textContent='Select and copy'}}}
   function ext(a,href,label,cls){var x=el('a',cls||'btn',label);x.href=href;x.target='_blank';x.rel='noopener';a.appendChild(x)}
   function addr(c,a){return 'https://explorer.solana.com/address/'+a+(c==='mainnet'?'':'?cluster=devnet')}
+  function lines(ul,list){list.forEach(function(l){var li=el('li',l.level);li.appendChild(el('i',null,l.level==='warn'?'!':l.level==='good'?'+':'>'));li.appendChild(el('span',null,l.text));ul.appendChild(li)})}
 
   function draw(j){
     var main=j.cluster==='mainnet',oc=j.onchain||{},cv=oc.curve;
     document.title=j.name+' ($'+j.symbol+') · ogBit';
-    var n=$('net');n.textContent=main?'mainnet':'devnet · test';n.className='net'+(main?' main':'');
-    $('pic').src=j.bear==='F'?'/api/founder.png':'/api/preview/'+j.bear+'.png';$('pic').alt=j.name;
+    var n=$('net');n.textContent=main?'Solana Mainnet':'Solana Devnet';n.className=main?'main':'';
+    $('pic').src=/^\/images\/[a-f0-9]{16}\.png$/.test(j.image||'')?j.image:'/favicon.svg';$('pic').alt=j.name;
     $('name').textContent=j.name;$('tick').textContent='$'+j.symbol;
     var chips=$('chips');chips.textContent='';
-    chips.appendChild(el('span','chip'+(j.founder?' good':''),j.founder?'ogBit flagship · one of one':((j.agent?j.agent.name+' · '+j.agent.role.toLowerCase():'Coin #'+String(j.bear).padStart(2,'0'))+' · '+String(j.bear).padStart(2,'0')+' of '+j.total)));
+    if(j.founder)chips.appendChild(el('span','chip good','Launched by the ogBit founder wallet'));
     chips.appendChild(el('span','chip'+(cv&&cv.complete?' good':''),cv?(cv.complete?'Graduated':'On the bonding curve'):'Curve not read'));
     $('desc').textContent=j.description||'';
     var ab=$('agentbox');ab.textContent='';
-    if(j.agent){
-      var wh=el('div','who');wh.appendChild(el('b',null,j.agent.name));wh.appendChild(el('span','role',j.agent.role));ab.appendChild(wh);
-      if(j.agent.blurb)ab.appendChild(el('p','blurb',j.agent.blurb));
-      
-    }
     if(j.report){
       ab.appendChild(el('p','head'+(j.report.status==='attention'?' attention':''),j.report.headline));
-      var ul=el('ul');j.report.lines.forEach(function(l){var li=el('li',l.level);li.appendChild(el('i',null,l.level==='warn'?'!':l.level==='good'?'+':'>'));li.appendChild(el('span',null,l.text));ul.appendChild(li)});ab.appendChild(ul);
-      if(j.report.ability){var A=j.report.ability,ad=el('div','abil');ad.appendChild(el('h3',null,'Special ability: '+A.name));ad.appendChild(el('p','does',A.does));
-        var au=el('ul');A.lines.forEach(function(l){var li=el('li',l.level);li.appendChild(el('i',null,l.level==='warn'?'!':l.level==='good'?'+':'>'));li.appendChild(el('span',null,l.text));au.appendChild(li)});ad.appendChild(au);
-        if(j.agent&&j.agent.role==='SCRIBE'&&A.lines[0]){var cb=el('button','cp','Copy brief');cb.type='button';cb.style.marginTop='10px';cb.onclick=function(){try{navigator.clipboard.writeText(A.lines[0].text).then(function(){cb.textContent='Copied'},function(){cb.textContent='Select and copy'})}catch(e){cb.textContent='Select and copy'}};ad.appendChild(cb)}
-        ab.appendChild(ad)}
+      var ul=el('ul');lines(ul,j.report.lines);ab.appendChild(ul);
+      if(j.report.ability){var A=j.report.ability,ad=el('div','abil');ad.appendChild(el('h3',null,A.name));ad.appendChild(el('p','does',A.does));
+        var au=el('ul');lines(au,A.lines);ad.appendChild(au);ab.appendChild(ad)}
       ab.appendChild(el('p','stamp',j.report.note+' Updated '+new Date(j.report.at).toLocaleTimeString()+'.'));
     }
     var L=$('links');L.textContent='';

@@ -1,18 +1,17 @@
 'use strict';
-// ogBit: anyone can launch a pump.fun coin. Each launch claims one of a small set of embossed coin badges as its logo,
-// and that agent is then locked to the coin. The launcher signs everything from their own wallet.
+// ogBit: anyone can launch a pump.fun coin. The launcher uploads a coin image, signs everything from their own wallet and pays the fees.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const art = require('./og');
+const { ABILITIES } = require('./checks');
 const chain = require('./chain');
 const { statusReport } = require('./report');
 
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = process.env.DATA_DIR || (fs.existsSync('/data') ? '/data' : path.join(__dirname, 'data'));
 fs.mkdirSync(DATA_DIR, { recursive: true });
-const SECRET_FILE = path.join(DATA_DIR, 'image-secret.txt');
 const INDEX = path.join(__dirname, 'index.html');
 const COIN_PAGE = path.join(__dirname, 'coin.html');
 
@@ -20,7 +19,7 @@ const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 const B58_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const ED25519_SPKI = Buffer.from('302a300506032b6570032100', 'hex');
 const CHALLENGE_TTL = 5 * 60 * 1000;
-const HOLD_TTL = 15 * 60 * 1000; // how long a picked agent is kept for its launcher
+const HOLD_TTL = 15 * 60 * 1000; // how long a launch session lasts
 const PUMP_PROGRAM = '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P';
 const RETRY_MS = Number(process.env.LAUNCH_RETRY_MS) || 1500; // wait between looks for a fresh launch on the chain
 const PLATFORM_BPS = 500; // 5% of the coin's creator fees go to PLATFORM_WALLET, 95% to the launcher
@@ -30,10 +29,10 @@ const cfg = () => ({
   // Devnet unless CLUSTER=mainnet, so a missing setting can never spend real SOL.
   cluster: process.env.CLUSTER === 'mainnet' ? 'mainnet' : 'devnet',
   rpc: (process.env.RPC_URL || '').trim(),
-  total: Math.min(100, Math.max(1, parseInt(process.env.SLOTS, 10) || 4)),
+    tokenCa: B58_RE.test((process.env.TOKEN_CA || '').trim()) ? process.env.TOKEN_CA.trim() : '',
   platformWallet: B58_RE.test((process.env.PLATFORM_WALLET || '').trim()) ? process.env.PLATFORM_WALLET.trim() : '',
   maxBuy: process.env.CLUSTER === 'mainnet' ? 10 : 5,
-  // The one wallet that may launch the special flagship agent (not part of the numbered set).
+  // The founder wallet: its launches open GMGN, and it keeps all creator fees on its own coins.
   founderWallet: B58_RE.test((process.env.FOUNDER_WALLET || '').trim()) ? process.env.FOUNDER_WALLET.trim() : '',
 });
 // Each network reads from its own endpoint. RPC_URL is for mainnet only, so a mainnet key is never used to read devnet.
@@ -42,15 +41,6 @@ const rpcUrl = (c) => {
   if (c.cluster === 'devnet') return /^https?:\/\//.test(process.env.DEVNET_RPC_URL || '') ? process.env.DEVNET_RPC_URL.trim() : 'https://api.devnet.solana.com';
   return /^https?:\/\//.test(c.rpc) ? c.rpc : 'https://api.mainnet-beta.solana.com';
 };
-
-// The secret that decides how each agent looks. It lives on the server only. Set IMAGE_SECRET to choose your own.
-function imageSecret() {
-  if (process.env.IMAGE_SECRET) return process.env.IMAGE_SECRET;
-  try { return fs.readFileSync(SECRET_FILE, 'utf8').trim(); } catch (e) { /* create below */ }
-  const s = crypto.randomBytes(32).toString('hex');
-  fs.writeFileSync(SECRET_FILE, s, { mode: 0o600 });
-  return s;
-}
 
 function b58decode(str) {
   const bytes = [];
@@ -148,21 +138,22 @@ async function challenge(req, res) {
 }
 
 
-// ---- Badges (called bears in the code and the API): which are open, held for a launcher right now, or locked to a coin ----
-// Devnet and mainnet keep separate books, so test launches never use up a real badge.
-const bearsFile = (c) => path.join(DATA_DIR, 'bears-' + c.cluster + '.json');
-function loadBears(c) {
-  let d; try { d = JSON.parse(fs.readFileSync(bearsFile(c), 'utf8')); } catch (e) { d = {}; }
+// ---- Launches: the coins launched here, plus the launch sessions that are open right now ----
+// Devnet and mainnet keep separate books, so test launches never show up on the real list.
+const bookFile = (c) => path.join(DATA_DIR, 'launches-' + c.cluster + '.json');
+function loadBook(c) {
+  let d; try { d = JSON.parse(fs.readFileSync(bookFile(c), 'utf8')); } catch (e) { d = {}; }
   d.launched = d.launched || {}; d.holds = d.holds || {};
   const now = Date.now();
   for (const k of Object.keys(d.holds)) if (d.holds[k].until < now) delete d.holds[k];
   return d;
 }
-function saveBears(c, d) { const f = bearsFile(c); fs.writeFileSync(f + '.tmp', JSON.stringify(d)); fs.renameSync(f + '.tmp', f); }
-const holdFor = (d, token) => { for (const k of Object.keys(d.holds)) if (d.holds[k].token === token) return { slot: k === 'F' ? 'F' : Number(k), hold: d.holds[k] }; return null; };
-const bearLabel = (slot) => (slot === 'F' ? 'founder' : slot + 1); // what the pages are told
+function saveBook(c, d) { const f = bookFile(c); fs.writeFileSync(f + '.tmp', JSON.stringify(d)); fs.renameSync(f + '.tmp', f); }
+const holdFor = (d, token) => { for (const k of Object.keys(d.holds)) if (d.holds[k].token === token) return { slot: k, hold: d.holds[k] }; return null; };
+const nextId = (d) => String(Object.keys(d.launched).reduce((m, k) => Math.max(m, Number(k) || 0), 0) + 1);
 const FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f7931a"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#g)" stroke="#9b5200" stroke-width="3"/><circle cx="32" cy="32" r="22" fill="none" stroke="#b86a08" stroke-width="2"/><polygon points="32,15 46.5,23.5 46.5,40.5 32,49 17.5,40.5 17.5,23.5" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#fff3d6"/></svg>';
-const PRIME = { name: 'ogBit', role: 'FLAGSHIP', blurb: 'The one-of-one flagship coin: gold, with a star in the block. Reserved for ogBit’s founder wallet.', ability: art.ABILITIES.FLAGSHIP };
+// every coin page gets the same full check
+const REPORT = { name: 'ogBit', role: 'REPORT', ability: ABILITIES.FLAGSHIP };
 const shortAddr = (a) => a.slice(0, 4) + '…' + a.slice(-4);
 
 // BTC / SOL spot prices for the header ticker (cached 30s, tries several free sources)
@@ -187,21 +178,14 @@ async function pricesApi(res) {
   return send(res, 200, JSON.stringify(body), { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
 }
 
-function bearsState(res) {
-  const c = cfg(), d = loadBears(c);
-  const bears = [];
-  for (let i = 0; i < c.total; i++) {
-    const L = d.launched[i], H = d.holds[i];
-    const ag = art.agentFor(i, imageSecret());
-    bears.push({ n: i + 1, agent: { name: ag.name, role: ag.role, blurb: ag.blurb, ability: ag.ability, team: ag.team, breed: ag.breed }, state: L ? 'launched' : H ? 'held' : 'open', symbol: L ? L.symbol : null, name: L ? L.name : null, mint: L ? L.mint : null, dev: L ? L.wallet : null, split: L ? !!L.split : false });
-  }
-  const recent = Object.keys(d.launched).map((k) => ({ bear: k === 'F' ? 'F' : Number(k) + 1, agent: k === 'F' ? PRIME.name : art.agentFor(Number(k), imageSecret()).name, name: d.launched[k].name, symbol: d.launched[k].symbol, mint: d.launched[k].mint, at: d.launched[k].at }))
-    .sort((x, y) => y.at - x.at).slice(0, 8);
+function stateApi(res, wallet) {
+  const c = cfg(), d = loadBook(c);
+  const list = Object.keys(d.launched).map((k) => d.launched[k]).sort((x, y) => y.at - x.at);
   send(res, 200, {
-    cluster: c.cluster, total: c.total, maxBuy: c.maxBuy, silhouette: art.silhouette(), bears, recent,
-    open: bears.filter((b) => b.state === 'open').length,
-    teams: ['MINER', 'TRADER'].reduce((o, t) => { const m = bears.filter((b) => b.agent.team === t); o[t] = { total: m.length, launched: m.filter((b) => b.state === 'launched').length, open: m.filter((b) => b.state === 'open').length }; return o; }, {}),
-    founder: c.founderWallet ? (() => { const L = d.launched.F, H = d.holds.F; return { agent: PRIME, state: L ? 'launched' : H ? 'held' : 'reserved', short: shortAddr(c.founderWallet), symbol: L ? L.symbol : null, name: L ? L.name : null, mint: L ? L.mint : null }; })() : null,
+    cluster: c.cluster, maxBuy: c.maxBuy, count: list.length, ca: c.tokenCa || null,
+    launches: list.slice(0, 50).map((r) => ({ name: r.name, symbol: r.symbol, mint: r.mint, at: r.at, dev: r.wallet ? shortAddr(r.wallet) : '', image: r.img || '' })),
+    mine: B58_RE.test(wallet || '') ? list.filter((r) => r.wallet === wallet).map((r) => ({ mint: r.mint, symbol: r.symbol, name: r.name, split: !!r.split })) : [],
+    founder: c.founderWallet ? { short: shortAddr(c.founderWallet) } : null,
     platform: c.platformWallet ? { wallet: c.platformWallet, bps: PLATFORM_BPS } : null,
   });
 }
@@ -214,7 +198,7 @@ function badWords(s) {
   return BLOCKED.concat(extra).some((w) => flat.includes(w));
 }
 
-// Step 1: the launcher signs a free message, and picks a badge (or asks for a random one). The badge is held for them.
+// Step 1: the launcher signs a free message and gets a launch session (a token for the other launch calls).
 async function reserve(req, res) {
   if (limited('rs:' + clientIp(req), 30)) return send(res, 429, { error: 'Too many requests. Try again later.' });
   const c = cfg();
@@ -225,57 +209,37 @@ async function reserve(req, res) {
   challenges.delete(nonce); // one use only
   if (!ch || ch.wallet !== wallet || ch.expires < Date.now()) return send(res, 401, { error: 'That sign-in expired. Press the button again.' });
   if (!verifySignature(wallet, challengeMessage(wallet, nonce, ch.expires), body.signature)) return send(res, 401, { error: 'The signature did not match this wallet.' });
-  const d = loadBears(c);
-  // A wallet keeps one held agent at a time, so asking again swaps it rather than hoarding.
+  const d = loadBook(c);
+  // A wallet keeps one session at a time, so asking again replaces it.
   for (const k of Object.keys(d.holds)) if (d.holds[k].wallet === wallet) delete d.holds[k];
-  let slot;
-  if (body.slot === 'founder') {
-    // The founder badge is not in the numbered set. Only FOUNDER_WALLET can take it, and only once per network.
-    if (!c.founderWallet || wallet !== c.founderWallet) { saveBears(c, d); return send(res, 403, { error: 'That agent is reserved for ogBit founder.' }); }
-    if (d.launched.F) { saveBears(c, d); return send(res, 409, { error: 'The founder coin has already been launched.' }); }
-    if (d.holds.F) { saveBears(c, d); return send(res, 409, { error: 'The flagship is being launched right now.' }); }
-    slot = 'F';
-  } else {
-    const free = [];
-    for (let i = 0; i < c.total; i++) if (!d.launched[i] && !d.holds[i]) free.push(i);
-    if (!free.length) { saveBears(c, d); return send(res, 409, { error: 'Every agent is claimed or being launched right now. Check back in a few minutes.' }); }
-    if (body.slot === 'random' || body.slot == null) slot = free[crypto.randomInt(free.length)];
-    else {
-      slot = Number(body.slot) - 1;
-      if (!Number.isInteger(slot) || slot < 0 || slot >= c.total) return send(res, 400, { error: 'No such agent.' });
-      if (!free.includes(slot)) { saveBears(c, d); return send(res, 409, { error: 'That agent was just claimed. Pick another.' }); }
-    }
-  }
-  const token = crypto.randomBytes(24).toString('hex');
-  d.holds[slot] = { wallet, token, until: Date.now() + HOLD_TTL };
-  saveBears(c, d);
-  send(res, 200, { token, slot: bearLabel(slot), founder: slot === 'F', expires: d.holds[slot].until, cluster: c.cluster });
+  const token = crypto.randomBytes(24).toString('hex'), key = 'h' + crypto.randomBytes(6).toString('hex');
+  d.holds[key] = { wallet, token, until: Date.now() + HOLD_TTL };
+  saveBook(c, d);
+  send(res, 200, { token, founder: !!c.founderWallet && wallet === c.founderWallet, expires: d.holds[key].until, cluster: c.cluster });
 }
 
-// The launcher's token (from reserve) is what lets them use the other launch calls. It names one wallet and one bear.
+// The launcher's token (from reserve) is what lets them use the other launch calls. It names one wallet.
 function authHold(req, res) {
   const h = String(req.headers.authorization || '');
   const token = h.startsWith('Bearer ') ? h.slice(7).trim() : '';
-  const c = cfg(), d = loadBears(c);
+  const c = cfg(), d = loadBook(c);
   const f = token.length >= 32 ? holdFor(d, token) : null;
-  if (!f) { send(res, 401, { error: 'Your agent hold expired. Pick an agent again.' }); return null; }
+  if (!f) { send(res, 401, { error: 'Your launch session expired. Press Review Coin Launch again.' }); return null; }
   return { c, d, slot: f.slot, hold: f.hold };
 }
 
-// Step 2: the coin's name, ticker and links. The logo is always the held agent, drawn here by the server.
+// Step 2: the coin's image, name, ticker and links. The image is the launcher's own, squared to a PNG by their browser.
 async function createMetadata(req, res) {
   const a = authHold(req, res); if (!a) return;
   if (limited('md:' + a.hold.wallet, 12)) return send(res, 429, { error: 'Too many tries. Try again later.' });
-  const c0 = cfg(), isF = a.slot === 'F' || (!!c0.founderWallet && a.hold.wallet === c0.founderWallet); // the founder may bring their own logo
-  const input = await jsonBody(req, res, isF ? 1.8 * 1024 * 1024 : 8 * 1024); if (!input) return;
-  let logo = null;
-  if (input.logo != null) {
-    if (!isF) return send(res, 403, { error: 'A custom logo is only for the founder wallet.' });
-    const m = /^data:image\/png;base64,([A-Za-z0-9+\/=]+)$/.exec(String(input.logo));
-    logo = m ? Buffer.from(m[1], 'base64') : null;
-    if (!logo || logo.length < 100 || logo.length > 1.3 * 1024 * 1024 || logo.subarray(0, 4).toString('hex') !== '89504e47') return send(res, 400, { error: 'The logo must be a PNG under 1 MB.' });
-  }
-  const name = text(input.name, 32), symbol = text(input.symbol, 10), description = text(input.description, 280);
+  const input = await jsonBody(req, res, 1.8 * 1024 * 1024); if (!input) return;
+  const m = /^data:image\/png;base64,([A-Za-z0-9+\/=]+)$/.exec(String(input.logo || ''));
+  const logo = m ? Buffer.from(m[1], 'base64') : null;
+  if (!logo) return send(res, 400, { error: 'Add a coin image first.' });
+  if (logo.length < 100 || logo.length > 1.3 * 1024 * 1024 || logo.subarray(0, 4).toString('hex') !== '89504e47') return send(res, 400, { error: 'The coin image must be a PNG under 1 MB.' });
+  const iw = logo.readUInt32BE(16), ih = logo.readUInt32BE(20);
+  if (iw < 64 || ih < 64 || iw > 1024 || ih > 1024) return send(res, 400, { error: 'The coin image must be between 64 and 1024 px.' });
+  const name = text(input.name, 32), symbol = text(input.symbol, 10), description = text(input.description, 500);
   if (!name) return send(res, 400, { error: 'Name is required.' });
   if (!/^[A-Za-z0-9$._-]{1,10}$/.test(symbol)) return send(res, 400, { error: 'Ticker must be 1 to 10 letters or digits.' });
   if (badWords(name) || badWords(symbol) || badWords(description)) return send(res, 400, { error: 'That name, ticker or description is not allowed here.' });
@@ -285,16 +249,16 @@ async function createMetadata(req, res) {
   if (website === null) return send(res, 400, { error: 'Website must be a link starting with https://.' });
   const id = crypto.randomBytes(8).toString('hex');
   const base = baseUrl(req);
-  fs.writeFileSync(path.join(IMG_DIR, id + '.png'), logo ? logo : a.slot === 'F' ? art.founderPng(512) : art.png(a.slot, imageSecret(), 512));
+  fs.writeFileSync(path.join(IMG_DIR, id + '.png'), logo);
   const imageUrl = base + '/images/' + id + '.png';
   const doc = { name, symbol, description, image: imageUrl, external_url: base };
   if (twitter) doc.twitter = twitter;
   if (website) doc.website = website;
   fs.writeFileSync(path.join(META_DIR, id + '.json'), JSON.stringify(doc, null, 2));
-  a.hold.pending = { name, symbol, uri: base + '/metadata/' + id + '.json' };
+  a.hold.pending = { name, symbol, uri: base + '/metadata/' + id + '.json', img: '/images/' + id + '.png' };
   a.hold.until = Date.now() + HOLD_TTL; // starting the launch refreshes the hold
-  saveBears(a.c, a.d);
-  send(res, 201, { uri: a.hold.pending.uri, image: imageUrl, slot: bearLabel(a.slot) });
+  saveBook(a.c, a.d);
+  send(res, 201, { uri: a.hold.pending.uri, image: imageUrl });
 }
 
 // Reads a launch transaction from the chain and checks it: it succeeded, the new coin signed it, and it used the pump.fun program.
@@ -315,7 +279,7 @@ async function verifyLaunch(c, sig, mint) {
   return { wallet: signers[0], signers };
 }
 
-// Step 3 (after the launch lands): the server checks the transaction on the chain, then locks the bear to the coin.
+// Step 3 (after the launch lands): the server checks the transaction on the chain, then lists the coin.
 async function launched(req, res) {
   const a = authHold(req, res); if (!a) return;
   if (limited('ln:' + clientIp(req), 40)) return send(res, 429, { error: 'Too many requests. Try again later.' });
@@ -323,28 +287,29 @@ async function launched(req, res) {
   const mint = text(b.mint, 60), sig = text(b.signature, 120);
   if (!B58_RE.test(mint) || b58decode(mint).length !== 32) return send(res, 400, { error: 'That is not a valid coin address.' });
   if (!/^[1-9A-HJ-NP-Za-km-z]{60,100}$/.test(sig)) return send(res, 400, { error: 'That is not a valid transaction signature.' });
-  if (Object.values(a.d.launched).some((l) => l.mint === mint)) return send(res, 409, { error: 'That coin already has an agent.' });
+  if (Object.values(a.d.launched).some((l) => l.mint === mint)) return send(res, 409, { error: 'That coin is already listed.' });
   const vr = await verifyLaunch(a.c, sig, mint);
   if (vr.error) return send(res, 422, { error: vr.error });
   if (vr.wallet !== a.hold.wallet || !vr.signers.includes(a.hold.wallet)) return send(res, 422, { error: 'That transaction is not a pump.fun launch by your wallet for this coin.' });
   const p = a.hold.pending || {};
-  const d = loadBears(a.c); // re-read before writing
-  d.launched[a.slot] = { mint, signature: sig, wallet: a.hold.wallet, name: p.name || '', symbol: p.symbol || '', uri: p.uri || '', at: Date.now(), split: !!text(b.splitSignature, 120), founder: a.slot === 'F' };
+  const d = loadBook(a.c); // re-read before writing
+  const id = nextId(d);
+  d.launched[id] = { mint, signature: sig, wallet: a.hold.wallet, name: p.name || '', symbol: p.symbol || '', uri: p.uri || '', img: p.img || '', at: Date.now(), split: !!text(b.splitSignature, 120), founder: !!a.c.founderWallet && a.hold.wallet === a.c.founderWallet };
   delete d.holds[a.slot];
-  saveBears(a.c, d);
-  send(res, 200, { ok: true, slot: bearLabel(a.slot) });
+  saveBook(a.c, d);
+  send(res, 200, { ok: true });
 }
 
 
-// ---- A coin's page: what ogBit knows (badge, dev, links) plus the chain's public numbers, cached briefly ----
+// ---- A coin's page: what ogBit knows (dev, image, links) plus the chain's public numbers, cached briefly ----
 const coinCache = new Map();
 function findLaunched(c, mint) {
-  const d = loadBears(c);
-  for (const k of Object.keys(d.launched)) if (d.launched[k].mint === mint) return { slot: k === 'F' ? 'F' : Number(k), rec: d.launched[k] };
+  const d = loadBook(c);
+  for (const k of Object.keys(d.launched)) if (d.launched[k].mint === mint) return { slot: k, rec: d.launched[k] };
   return null;
 }
-// What the agents have seen on earlier visits to a coin's page: first look, highs and the times it crossed milestones.
-// Kept per coin in a small file, so the abilities that compare "now" with "before" have something real to compare.
+// What ogBit has seen on earlier visits to a coin's page: first look, highs and the times it crossed milestones.
+// Kept per coin in a small file, so the checks that compare "now" with "before" have something real to compare.
 const watchFile = (c) => path.join(DATA_DIR, 'watch-' + c.cluster + '.json');
 const watchMem = new Map();
 function watchLoad(c) { if (!watchMem.has(c.cluster)) { let d; try { d = JSON.parse(fs.readFileSync(watchFile(c), 'utf8')); } catch (e) { d = {}; } watchMem.set(c.cluster, { d, saved: 0 }); } return watchMem.get(c.cluster); }
@@ -378,67 +343,55 @@ async function coinInfo(res, mint) {
   let meta = {};
   const mm = /\/metadata\/([a-f0-9]{16})\.json$/.exec(f.rec.uri || '');
   if (mm) { try { meta = JSON.parse(fs.readFileSync(path.join(META_DIR, mm[1] + '.json'), 'utf8')); } catch (e) { /* no metadata file */ } }
-  const agent = f.slot === 'F' ? { name: PRIME.name, role: PRIME.role, blurb: PRIME.blurb, ability: PRIME.ability } : (({ name, role, blurb, ability, team, breed }) => ({ name, role, blurb, ability, team, breed }))(art.agentFor(f.slot, imageSecret()));
   send(res, 200, {
-    cluster: c.cluster, mint, bear: f.slot === 'F' ? 'F' : f.slot + 1, founder: !!f.rec.founder, total: c.total, name: f.rec.name, symbol: f.rec.symbol, dev: f.rec.wallet,
+    cluster: c.cluster, mint, founder: !!f.rec.founder, name: f.rec.name, symbol: f.rec.symbol, dev: f.rec.wallet, image: f.rec.img || '',
     launchedAt: f.rec.at, signature: f.rec.signature, feeSplit: !!f.rec.split, platformBps: c.platformWallet ? PLATFORM_BPS : 0,
     description: meta.description || '', twitter: meta.twitter || '', website: meta.website || '', onchain,
-    agent, report: statusReport(agent, { launchedAt: f.rec.at, symbol: f.rec.symbol }, onchain, Date.now(), watchLoad(c).d[mint] || null),
+    report: statusReport(REPORT, { launchedAt: f.rec.at, symbol: f.rec.symbol }, onchain, Date.now(), watchLoad(c).d[mint] || null),
   });
 }
 
-// Lets the launcher give the bear back (closed the page, changed their mind).
+// Lets the launcher end their session (closed the page, changed their mind).
 async function releaseHold(req, res) {
   const a = authHold(req, res); if (!a) return;
-  delete a.d.holds[a.slot]; saveBears(a.c, a.d);
+  delete a.d.holds[a.slot]; saveBook(a.c, a.d);
   send(res, 200, { ok: true });
 }
 
-// Owner only: everything about the bears on this network, for the /admin page.
+// Owner only: every launch and open session on this network, for the /admin page.
 async function adminState(req, res) {
   if (!guardAdmin(req, res)) return;
-  const c = cfg(), d = loadBears(c), now = Date.now();
-  const row = (key, label) => {
-    const L = d.launched[key], H = d.holds[key];
-    return { slot: key === 'F' ? 'founder' : Number(key) + 1, label, state: L ? 'launched' : H ? 'held' : 'open',
-      name: L ? L.name : null, symbol: L ? L.symbol : null, mint: L ? L.mint : null, dev: L ? L.wallet : H ? H.wallet : null,
-      at: L ? L.at : null, holdSeconds: H ? Math.max(0, Math.round((H.until - now) / 1000)) : null };
-  };
-  const bears = [];
-  for (let i = 0; i < c.total; i++) bears.push(row(String(i), 'Agent #' + String(i + 1).padStart(2, '0')));
-  if (c.founderWallet || d.launched.F || d.holds.F) bears.unshift(row('F', 'ogBit'));
-  send(res, 200, { cluster: c.cluster, total: c.total, founderWallet: c.founderWallet || null, platformWallet: c.platformWallet || null, bears });
+  const c = cfg(), d = loadBook(c), now = Date.now();
+  const launches = Object.keys(d.launched).sort((x, y) => d.launched[y].at - d.launched[x].at).map((k) => { const L = d.launched[k]; return { id: k, state: 'launched', name: L.name, symbol: L.symbol, mint: L.mint, dev: L.wallet, at: L.at }; });
+  const sessions = Object.keys(d.holds).map((k) => ({ id: k, state: 'held', dev: d.holds[k].wallet, holdSeconds: Math.max(0, Math.round((d.holds[k].until - now) / 1000)) }));
+  send(res, 200, { cluster: c.cluster, founderWallet: c.founderWallet || null, platformWallet: c.platformWallet || null, rows: sessions.concat(launches) });
 }
 
-// Owner only: tie a coin that is already on the chain to a bear, for when the automatic lock did not go through.
+// Owner only: list a coin that is already on the chain, for when the automatic listing did not go through.
 async function adminAttach(req, res) {
   if (!guardAdmin(req, res)) return;
   const b = await jsonBody(req, res, 2000); if (!b) return;
-  const c = cfg(), d = loadBears(c);
-  const key = b.slot === 'founder' ? 'F' : Number(b.slot) - 1;
-  if (key !== 'F' && (!Number.isInteger(key) || key < 0 || key >= c.total)) return send(res, 400, { error: 'No such agent.' });
+  const c = cfg(), d = loadBook(c);
   const mint = text(b.mint, 60), sig = text(b.signature, 120);
   if (!B58_RE.test(mint) || b58decode(mint).length !== 32) return send(res, 400, { error: 'That is not a valid coin address.' });
   if (!/^[1-9A-HJ-NP-Za-km-z]{60,100}$/.test(sig)) return send(res, 400, { error: 'That is not a valid transaction signature.' });
-  if (d.launched[key]) return send(res, 409, { error: 'That agent already has a coin. Free it first.' });
-  if (Object.values(d.launched).some((l) => l.mint === mint)) return send(res, 409, { error: 'That coin already has an agent.' });
+  if (Object.values(d.launched).some((l) => l.mint === mint)) return send(res, 409, { error: 'That coin is already listed.' });
   const vr = await verifyLaunch(c, sig, mint);
   if (vr.error) return send(res, 422, { error: vr.error });
   const name = text(b.name, 32), symbol = text(b.symbol, 10);
   if (!name || !/^[A-Za-z0-9$._-]{1,10}$/.test(symbol)) return send(res, 400, { error: 'Add the coin name and ticker.' });
-  d.launched[key] = { mint, signature: sig, wallet: vr.wallet, name, symbol, uri: '', at: Date.now(), split: !!b.split, founder: key === 'F' };
-  delete d.holds[key];
-  saveBears(c, d);
+  d.launched[nextId(d)] = { mint, signature: sig, wallet: vr.wallet, name, symbol, uri: '', img: '', at: Date.now(), split: !!b.split, founder: !!c.founderWallet && vr.wallet === c.founderWallet };
+  saveBook(c, d);
   send(res, 200, { ok: true });
 }
 
-// Owner only: free a locked bear again (for example after a devnet test).
+// Owner only: take a coin off the list (for example after a devnet test), or clear a session.
 async function adminRelease(req, res) {
   if (!guardAdmin(req, res)) return;
   const b = await jsonBody(req, res, 500); if (!b) return;
-  const c = cfg(), d = loadBears(c), i = b.slot === 'founder' ? 'F' : Number(b.slot) - 1;
-  if (i !== 'F' && (!Number.isInteger(i) || i < 0 || i >= c.total)) return send(res, 400, { error: 'No such agent.' });
-  delete d.launched[i]; delete d.holds[i]; saveBears(c, d);
+  const c = cfg(), d = loadBook(c), id = text(String(b.id == null ? '' : b.id), 40);
+  if (!id || (!d.launched[id] && !d.holds[id])) return send(res, 404, { error: 'No such entry.' });
+  delete d.launched[id]; delete d.holds[id]; saveBook(c, d);
   send(res, 200, { ok: true });
 }
 
@@ -549,14 +502,12 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/lut' && (req.method === 'GET' || req.method === 'POST')) return await lutStore(req, res, uu);
     if (req.method === 'POST' && p === '/api/rpc/mainnet') return await rpcProxy(req, res);
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
-    if (p === '/api/bears') return bearsState(res);
+    if (p === '/api/state') return stateApi(res, uu.searchParams.get('wallet'));
     if (p === '/api/prices') return await pricesApi(res);
     { const m = /^\/api\/coin\/([1-9A-HJ-NP-Za-km-z]{32,44})$/.exec(p); if (m) return await coinInfo(res, m[1]); }
     if (/^\/coin\/[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(p)) { res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache', 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff' }); return res.end(fs.readFileSync(COIN_PAGE)); }
     if (p === '/admin') { res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' }); return res.end(fs.readFileSync(path.join(__dirname, 'admin.html'))); }
     if (p === '/api/health') return send(res, 200, { ok: true });
-    if (p === '/api/founder.png') { if (!cfg().founderWallet) return send(res, 404, { error: 'Not found' }); return send(res, 200, art.founderPng(384), { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=300' }); }
-    { const m = /^\/api\/preview\/(\d+)\.png$/.exec(p); if (m) { const c = cfg(), n = Number(m[1]); if (n < 1 || n > c.total) return send(res, 404, { error: 'Not found' }); return send(res, 200, art.png(n - 1, imageSecret(), 384), { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=300' }); } }
     if (p === '/style.css') return serveStatic(res, path.join(__dirname, 'style.css'), 'text/css; charset=utf-8', { 'Cache-Control': 'no-cache' });
     if (p === '/launch.js') {
       if (!fs.existsSync(LAUNCH_JS)) return send(res, 404, 'Not built yet. Run npm run build.');
@@ -572,7 +523,7 @@ const server = http.createServer(async (req, res) => {
       return res.end(fs.readFileSync(INDEX));
     }
     if (p === '/favicon.svg') { res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=3600' }); return res.end(FAVICON); }
-    if (p === '/favicon.ico' || p === '/apple-touch-icon.png') return send(res, 200, art.founderPng(p === '/favicon.ico' ? 64 : 180), { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=3600' });
+    if (p === '/favicon.ico' || p === '/apple-touch-icon.png') return send(res, 200, art.brandPng(p === '/favicon.ico' ? 64 : 180), { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=3600' });
     return send(res, 404, 'Not found');
   } catch (e) {
     console.error(e);

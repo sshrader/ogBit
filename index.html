@@ -3,196 +3,235 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>ogBit - the original coin launchpad</title>
+<title>ogBit Coin Launchpad</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<div class="topbar"><div class="in">
-  <a class="brand" href="/" aria-label="ogBit home">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f7931a"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#cg)" stroke="#9b5200" stroke-width="3"/><circle cx="32" cy="32" r="22" fill="none" stroke="#b86a08" stroke-width="2"/><polygon points="32,15 46.500,23.500 46.500,40.500 32,49 17.500,40.500 17.500,23.500" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#fff3d6"/><ellipse cx="26" cy="19" rx="14" ry="7" fill="#fff" opacity=".28" transform="rotate(-25 26 19)"/></svg>
-    <span class="name"><b>og</b>Bit<span class="net" id="net">devnet</span><span class="tag">the original coin launchpad</span></span>
-  </a>
-  <span class="grow"></span>
-  <div class="ticker" id="ticker" hidden>
-    <span class="tk" title="Bitcoin">BTC/USD <b id="pbtc">…</b></span>
-    <span class="tk" title="Solana">SOL/USD <b id="psol">…</b></span>
+<div class="band">
+  <h1><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f7931a"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#cg)" stroke="#9b5200" stroke-width="3"/><circle cx="32" cy="32" r="22" fill="none" stroke="#b86a08" stroke-width="2"/><polygon points="32,15 46.5,23.5 46.5,40.5 32,49 17.5,40.5 17.5,23.5" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#fff3d6"/></svg>ogBit Coin Launchpad</h1>
+  <p>Create a Pump.fun coin in a few steps</p>
+</div>
+
+<div class="card">
+  <div class="toprow">
+    <div class="nav"><a href="#create" data-tab="create" class="on">Create Coin</a><a href="#launches" data-tab="launches">Launches</a><a href="#fees" data-tab="fees">Creator Fees</a><a href="#guide" data-tab="guide">Launch Guide</a></div>
+    <div class="side"><span class="net">Network <b id="net">Solana Devnet</b></span><button class="linkbtn" id="wbtn" type="button"><span id="wlabel">Connect Wallet</span></button></div>
   </div>
-  <button class="wallet" id="wbtn" type="button"><span id="wlabel">Connect Phantom</span></button>
-</div></div>
+  <div class="body">
 
-<div class="sheet">
-<div class="corner" aria-hidden="true"><span class="beta">BETA</span></div>
-<div class="tabs"><div class="in">
-  <a class="on" href="#top">Home</a><a href="#coins">Coins</a><a href="#launch">Launch</a><a href="#fees">Creator fees</a><a href="#faq">Help</a>
-</div></div>
-<div class="main" id="top">
+  <!-- Create Coin -->
+  <section id="tab-create">
+    <div class="ca" id="cabar" hidden><span><b>CA:</b> <code id="catext"></code></span><button class="btn" id="cacopy" type="button">Copy CA</button></div>
+    <div class="welcome"><b>Welcome to ogBit!</b><p>Create your own coin on Pump.fun in a few steps.</p><p><i>You sign everything in your own wallet and pay its network fees.</i></p></div>
+    <div class="notice" id="feeinfo" hidden></div>
 
-<h1>Launch your own coin. <span>It takes about a minute.</span></h1>
-<p class="lede">Welcome to ogBit, a launchpad for coins on Solana's pump.fun bonding curve. Connect your wallet, name your coin and press Launch. Every coin launched here claims one of ogBit's embossed coin badges (a gear, a block, a chip, a bolt, a diamond, a star, a shield or a key) as its logo, and the badge stays with your coin for good. It reports the coin's public numbers on its page: curve progress, holders, dev share and anything worth flagging.</p>
+    <div class="step">
+      <h3>Step 1: Basic Coin Information</h3>
+      <div class="in"><table class="form"><tbody>
+        <tr><td class="k"><label for="nm">Coin Name <span class="req">*</span></label></td><td><input type="text" id="nm" maxlength="32" placeholder="Block Party" autocomplete="off"></td><td class="h">Name shown on Pump.fun</td></tr>
+        <tr><td class="k"><label for="tk">Ticker Symbol <span class="req">*</span></label></td><td><input type="text" id="tk" class="short" maxlength="10" placeholder="BLOCK" autocomplete="off"></td><td class="h">1–10 letters or numbers</td></tr>
+        <tr><td class="k"><label for="ds">Description</label></td><td><textarea id="ds" maxlength="500"></textarea></td><td class="h" id="dscount">0 / 500</td></tr>
+      </tbody></table></div>
+    </div>
 
-<ol class="steps">
-  <li><b>Connect</b>Link your Phantom wallet. You sign everything yourself.</li>
-  <li><b>Pick a badge</b>Choose a coin badge below, or let ogBit pick one for you.</li>
-  <li><b>Launch</b>Name it, set your first buy and go live on the curve.</li>
-</ol>
+    <div class="step">
+      <h3>Step 2: Network and First Buy</h3>
+      <div class="in"><table class="form"><tbody>
+        <tr><td class="k">Blockchain</td><td><input type="text" class="ro" id="chain" value="Solana (Devnet)" readonly></td><td class="h">Network used to create your coin</td></tr>
+        <tr><td class="k">Launch Platform</td><td><input type="text" class="ro" value="Pump.fun" readonly></td><td class="h">Pump.fun bonding curve</td></tr>
+        <tr><td class="k"><label for="buy">Your First Buy</label></td><td><input type="text" id="buy" class="short" value="0.1" inputmode="decimal"> SOL</td><td class="h" id="buyhint">0 to 5 SOL, in the same transaction as the launch</td></tr>
+        <tr><td class="k">Creator Fees</td><td><input type="text" class="ro" id="feeval" value="All to you" readonly></td><td class="h" id="feehint">Earned on every trade of your coin</td></tr>
+      </tbody></table></div>
+    </div>
 
-<div id="recent" hidden><h2>Recent launches</h2><div class="recent" id="recentlist"></div></div>
+    <div class="step">
+      <h3>Step 3: Artwork and Links</h3>
+      <div class="in">
+        <table class="form"><tbody>
+          <tr><td class="k"><label for="logofile">Coin Image <span class="req">*</span></label></td><td><input type="file" id="logofile" accept="image/png,image/jpeg,image/webp,image/gif"></td><td class="h">PNG, JPG, WebP or GIF · Up to 8 MB</td></tr>
+        </tbody></table>
+        <details><summary>Optional links</summary>
+          <table class="form"><tbody>
+            <tr><td class="k"><label for="tw">Twitter / X</label></td><td><input type="text" id="tw" placeholder="@yourcoin or a post link" maxlength="120"></td><td class="h">Handle or x.com link</td></tr>
+            <tr><td class="k"><label for="ws">Website</label></td><td><input type="text" id="ws" placeholder="https://yourcoin.xyz" maxlength="120"></td><td class="h">Must start with https://</td></tr>
+          </tbody></table>
+        </details>
+      </div>
+    </div>
 
-<h2 id="flagship">ogBit flagship</h2>
-<div class="founder" id="founder" hidden></div>
+    <div class="bottom" id="bottom">
+      <span class="thumb" id="thumb">◇</span>
+      <span class="who">Your coin <code id="pv">$TICKER</code></span>
+      <span class="grow"></span>
+      <button class="btn go lg" id="rev" type="button">Review Coin Launch</button>
+      <button class="btn" id="air" type="button" hidden>Get 1 devnet SOL</button>
+      <span class="fine2">Solana network fees are paid in SOL.</span>
+    </div>
+    <div class="msg" id="msg" style="margin-top:6px"></div>
 
-<h2 id="teams">Miners &amp; Traders</h2>
-<div class="board" id="board"></div>
+    <div class="review" id="review" hidden>
+      <h3>Review your coin</h3>
+      <div class="rv"><img id="rvimg" alt="Your coin image"><dl id="rvlist"></dl></div>
+      <div class="row"><button class="btn go lg" id="go" type="button">Launch Coin</button><button class="btn" id="edit" type="button">Edit</button></div>
+      <p class="note" style="margin:8px 0 0">Press Launch Coin and your wallet will ask you to sign. Nothing is sent before that.</p>
+    </div>
+    <div class="log" id="log"></div>
+    <div class="result" id="result"></div>
+  </section>
 
-<h2 id="coins">Pick a coin badge</h2>
-<div class="bears" id="bears"></div>
-<div class="row" style="margin-top:10px"><button class="btn" id="rand" type="button">Random badge</button><span class="facts" id="count"></span></div>
+  <!-- Launches -->
+  <section id="tab-launches" hidden>
+    <div class="sect"><h2>Launches</h2><p class="note" id="lcount"></p></div>
+    <div class="scroll"><table class="list"><thead><tr><th></th><th>Coin</th><th>Ticker</th><th>Launched by</th><th>When</th></tr></thead><tbody id="llist"></tbody></table></div>
+    <p class="note" id="lempty" style="margin-top:8px" hidden>No coins have been launched here yet.</p>
+  </section>
 
-<h2 id="launch">Launch a coin</h2>
-<div class="panel">
-  <div class="two">
-    <div><label for="nm">Name</label><input type="text" id="nm" maxlength="32" placeholder="Coin name" autocomplete="off"></div>
-    <div><label for="tk">Ticker</label><input type="text" id="tk" maxlength="10" placeholder="TICKER" autocomplete="off"></div>
+  <!-- Creator fees -->
+  <section id="tab-fees" hidden>
+    <div class="sect"><h2>Creator Fees</h2>
+      <p>Every trade on your coin earns creator fees. Connect the wallet you launched from to see what is waiting. Coins launched with the ogBit fee split are paid out to you and ogBit together; the payout asks for your approval and you pay its small network fee.</p></div>
+    <div class="row" style="margin-top:0"><button class="btn go" id="feechk" type="button">Check My Fees</button></div>
+    <div class="log" id="feelog"></div>
+    <div id="feelist"></div>
+  </section>
+
+  <!-- Launch guide -->
+  <section id="tab-guide" hidden>
+    <div class="sect"><h2>Launch Guide</h2>
+      <ol>
+        <li>Press <b>Connect Wallet</b> and approve Phantom.</li>
+        <li>Fill in Step 1 and Step 2. Add a square-ish coin image in Step 3.</li>
+        <li>Press <b>Review Coin Launch</b>, check the summary, then <b>Launch Coin</b>.</li>
+        <li>Sign in your wallet. The coin is created on Pump.fun together with your first buy.</li>
+      </ol>
+      <p><b>Does ogBit hold my SOL?</b> No. You sign every transaction in your own wallet and pay its fees.</p>
+      <p><b>Can I try it first?</b> Yes. ogBit starts on devnet, which uses free test money. Switch to mainnet only when you are ready.</p>
+      <p><b>What happens to my image?</b> Your browser crops it to a square PNG. ogBit hosts it with your coin's metadata so Pump.fun can show it.</p>
+      <p><b>What do coin pages show?</b> Every coin launched here has a page with its public numbers read from the chain: curve progress, holders, dev share and anything worth flagging.</p>
+    </div>
+  </section>
+
+  <p class="fine">Launching creates a real coin on Solana's <span id="fnet">devnet</span>. You sign every transaction in your own wallet and pay its fees; ogBit never holds your SOL. Your first buy goes in the same transaction as the launch, so nobody can buy before you. A coin can lose all of its value. ogBit does not vouch for any coin launched here. Nothing here is financial advice.</p>
   </div>
-  <div><label for="ds">Description <span class="rv">optional</span></label><textarea id="ds" maxlength="280" placeholder="What is this coin about?"></textarea></div>
-  <div class="two">
-    <div><label for="tw">Twitter / X <span class="rv">optional</span></label><input type="text" id="tw" placeholder="@yourcoin or a post link" maxlength="120"></div>
-    <div><label for="ws">Website <span class="rv">optional</span></label><input type="text" id="ws" placeholder="https://yourcoin.xyz" maxlength="120"></div>
-  </div>
-  <div class="two">
-    <div><label for="buy">Your first buy in SOL <span class="rv" id="buyhint">0 to 5</span></label><input type="text" id="buy" value="0.1" inputmode="decimal"></div>
-    <div><label>Logo</label><div class="note" id="pick">Random badge, chosen when you launch.</div><div id="customlogo" hidden style="margin-top:10px"><label for="logofile">Custom logo <span class="rv">founder only, optional</span></label><input type="file" id="logofile" accept="image/png,image/jpeg,image/webp"><div class="note">Leave empty to use the coin badge. It is squared to 512 px.</div></div></div>
-  </div>
-  <div class="note" id="feenote"></div>
-  <div class="row"><button class="btn go lg" id="go" type="button">Launch</button><button class="btn" id="air" type="button" hidden>Get 1 devnet SOL</button><span class="msg" id="msg"></span></div>
-  <div class="log" id="log"></div>
-  <div class="result" id="result"></div>
 </div>
-
-<h2 id="fees">Creator fees</h2>
-<div class="panel">
-  <div class="note">Every trade on your coin earns creator fees. Connect the wallet you launched from to see what is waiting. Coins with the ogBit fee split are paid out to you and ogBit together; the payout asks for your approval and you pay its small network fee.</div>
-  <div class="row"><button class="btn" id="feechk" type="button">Check my fees</button></div>
-  <div class="log" id="feelog"></div>
-  <div id="feelist" style="display:grid;gap:8px"></div>
-</div>
-
-<h2 id="faq">Help</h2>
-<div class="box note" style="font-size:13px;color:#33465b">
-  <p style="margin:0 0 8px"><b>What is a coin badge?</b> Each launch gets one of a small set of embossed coin pictures as its logo. Miners are the hardware coins and Traders are the exchange coins. The badge is locked to your coin once the launch lands.</p>
-  <p style="margin:0 0 8px"><b>Does ogBit hold my SOL?</b> No. You sign every transaction in your own wallet and pay its fees.</p>
-  <p style="margin:0"><b>Can I try it first?</b> Yes. ogBit starts on devnet, which uses free test money. Switch to mainnet only when you are ready.</p>
-</div>
-
-<p class="fine">Launching creates a real coin on Solana's <span id="fnet">devnet</span>. You sign every transaction in your own wallet and pay its fees; ogBit never holds your SOL. Your first buy goes in the same transaction as the launch, so nobody can buy before you. A coin can lose all of its value, and its badge has no promised value. ogBit does not vouch for any coin launched here. Nothing here is financial advice.</p>
-</div>
-</div>
-<div class="foot">&copy; ogBit<span class="sep">|</span><a href="#top">Back to top</a><span class="sep">|</span>Best viewed in any browser<span class="sep">|</span>Coin badges are drawn by code</div>
+<div class="foot"><span class="l">ogBit Coin Launchpad</span><span><a href="#launches" data-tab="launches">Launches</a> &middot; <a href="#guide" data-tab="guide">Launch Guide</a></span></div>
 
 <script src="/launch.js"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
-
-
-
-  /* ---------- the launchpad ---------- */
-  var st=null,pubkey=null,pickSlot=null,running=false,steps=[];
+  var st=null,pubkey=null,running=false,steps=[],logoUrl=null,imgToken=0;
+  var B58=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
   function short(a){return a.slice(0,4)+'…'+a.slice(-4)}
-  function prev(n){return n==='F'?'/api/founder.png':'/api/preview/'+n+'.png'}
-  function bearName(n){if(n==='founder'||n==='F')return 'ogBit';var a=st&&st.bears&&st.bears.filter(function(b){return b.n===n})[0];return a&&a.agent?a.agent.name:'Coin #'+String(n).padStart(2,'0')}
   function phantom(){var p=window.phantom&&window.phantom.solana;return p&&p.isPhantom?p:(window.solana&&window.solana.isPhantom?window.solana:null)}
   function say(t,cls){var m=$('msg');m.textContent=t||'';m.className='msg'+(cls?' '+cls:'')}
-  function drawBears(){
-    var g=$('bears');g.textContent='';if(!st)return;
-    var open=0;
-    st.bears.forEach(function(b){
-      var goodMint=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(b.mint||'');
-      var el=document.createElement(b.state==='open'?'button':(b.state==='launched'&&goodMint?'a':'div'));
-      if(b.state==='open'){el.type='button';open++;el.addEventListener('click',function(){pickSlot=pickSlot===b.n?null:b.n;drawBears();showPick()})}
-      if(el.tagName==='A'){
-        el.href='/coin/'+b.mint;el.title='Open the page for '+(b.name||b.symbol);
-      }
-      el.className='bear '+b.state+(b.agent&&b.agent.team?' '+b.agent.team.toLowerCase():'')+(pickSlot===b.n?' sel':'');
-      var im=document.createElement('img');im.src='/api/preview/'+b.n+'.png';im.alt=(b.agent?b.agent.name+', '+b.agent.role.toLowerCase()+' '+b.agent.team.toLowerCase()+' coin':'Coin '+b.n)+(b.state==='launched'&&b.name?', claimed by '+b.name:'');el.appendChild(im);
-      var t=document.createElement('b');t.textContent=b.state==='launched'&&b.name?b.name:(b.agent?b.agent.name:'#'+String(b.n).padStart(2,'0'));el.appendChild(t);
-      var sm=document.createElement('small');
-      if(b.state==='launched')sm.textContent='$'+b.symbol+' · '+(b.agent?b.agent.name:'#'+String(b.n).padStart(2,'0'));
-      else sm.textContent=b.state==='held'?'Being launched…':(pickSlot===b.n?'Selected':(b.agent?b.agent.role.toLowerCase()+(b.agent.ability?' · '+b.agent.ability.name:''):'Open'));
-      if(b.agent&&b.agent.ability)el.title=b.agent.name+' · '+b.agent.ability.name+': '+b.agent.ability.does+(b.agent.weapon?'':'');
-      el.appendChild(sm);g.appendChild(el);
-    });
-    $('count').textContent=open+' of '+st.total+' badges open';
-    $('rand').disabled=!open;
-    if(pickSlot&&pickSlot!=='founder'&&!st.bears.some(function(b){return b.n===pickSlot&&b.state==='open'}))pickSlot=null;
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+  /* ---------- tabs ---------- */
+  var TABS=['create','launches','fees','guide'];
+  function showTab(name){
+    if(TABS.indexOf(name)<0)name='create';
+    TABS.forEach(function(t){$('tab-'+t).hidden=t!==name});
+    [].slice.call(document.querySelectorAll('.nav a')).forEach(function(a){a.className=a.dataset.tab===name?'on':''});
   }
-  var feeNoteBase='';
-  function showPick(){
-    $('pick').textContent=pickSlot==='founder'?'The ogBit flagship coin. One of one.':pickSlot?(bearName(pickSlot)+' is yours if you launch now.'):'Random badge, chosen when you launch.';
-    $('customlogo').hidden=!(st&&st.founder&&(pickSlot==='founder'||(pubkey&&short(pubkey)===st.founder.short)));
-    $('feenote').textContent=pickSlot==='founder'?'Founder launch: all creator fees go to your wallet.':feeNoteBase;
-  }
-  function drawFounder(){
-    var f=st&&st.founder,box=$('founder');
-    box.hidden=!f;[].slice.call(document.querySelectorAll('h2')).forEach(function(h){if(h.textContent==='ogBit flagship')h.hidden=!f});
-    if(!f)return;box.textContent='';
-    var im=document.createElement('img');im.src='/api/founder.png';im.alt='The ogBit flagship: a gold coin with a star in the block';box.appendChild(im);
-    var d=document.createElement('div'),tg=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('p');
-    tg.className='tag';tg.textContent='Flagship · one of one';d.appendChild(tg);
-    if(f.state==='launched'){
-      h.textContent=(f.name||'ogBit coin')+' · $'+f.symbol;p.textContent='The flagship badge is locked to ogBit’s own coin.';d.appendChild(h);d.appendChild(p);
-      if(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(f.mint||'')){var a=document.createElement('a');a.className='btn go';a.href='/coin/'+f.mint;a.textContent='Open the coin page';d.appendChild(a)}
-    }else{
-      h.textContent='ogBit';
-      p.textContent=f.state==='held'?'The flagship coin is being launched right now.':'A gold coin with a star in the block. Not in the numbered set, and reserved for ogBit’s founder wallet ('+f.short+').';
-      d.appendChild(h);d.appendChild(p);
-      if(f.agent&&f.agent.ability){var pa=document.createElement('p');pa.style.cssText='margin:6px 0 0;font-size:14px;color:#55667a';var pb=document.createElement('b');pb.style.color='#c75b00';pb.textContent='Special ability: '+f.agent.ability.name+'. ';pa.appendChild(pb);pa.appendChild(document.createTextNode(f.agent.ability.does));d.appendChild(pa)}
-      if(f.state==='reserved'&&pubkey&&short(pubkey)===f.short){var b=document.createElement('button');b.type='button';b.className='btn go';b.textContent=pickSlot==='founder'?'ogBit flagship selected':'Launch the ogBit coin';
-        b.addEventListener('click',function(){pickSlot='founder';drawBears();drawFounder();showPick();say('The flagship is selected. Fill in the coin details below and launch.','ok');$('nm').scrollIntoView({behavior:'smooth',block:'center'})});d.appendChild(b)}
-    }
-    box.appendChild(d);
-  }
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-tab]');if(a){e.preventDefault();showTab(a.dataset.tab);try{history.replaceState(null,'','#'+a.dataset.tab)}catch(x){}window.scrollTo(0,0)}});
+  showTab((location.hash||'').slice(1));
+
+  /* ---------- the preview in the bottom bar ---------- */
+  function preview(){var t=$('tk').value.trim().toUpperCase().replace(/^\$/,'');$('pv').textContent='$'+(t||'TICKER')}
+  $('tk').addEventListener('input',preview);
+  $('ds').addEventListener('input',function(){$('dscount').textContent=$('ds').value.length+' / 500'});
+
+  /* ---------- the coin image: squared to a PNG in the browser ---------- */
+  function squareTo(im,px){var c=document.createElement('canvas');c.width=c.height=px;var x=c.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,px,px);return c.toDataURL('image/png')}
+  $('logofile').addEventListener('change',function(){
+    var f=this.files&&this.files[0],my=++imgToken;logoUrl=null;$('thumb').style.backgroundImage='';$('thumb').textContent='◇';
+    if(!f)return;
+    if(f.size>8*1024*1024){say('That image is too large (8 MB at most).','err');this.value='';return}
+    var u=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){
+      URL.revokeObjectURL(u);if(my!==imgToken)return;
+      if(im.width<64||im.height<64){say('That image is too small (64 px at least).','err');return}
+      var d=null;[512,384,256].some(function(px){d=squareTo(im,px);return d.length<1.4*1024*1024});
+      logoUrl=d;$('thumb').textContent='';$('thumb').style.backgroundImage='url('+d+')';say('');
+    };
+    im.onerror=function(){URL.revokeObjectURL(u);if(my===imgToken)say('That file could not be read as an image.','err')};
+    im.src=u;
+  });
+
+  /* ---------- state from the server ---------- */
   function ago(at){var s=Math.max(0,Math.round((Date.now()-at)/1000));if(s<45)return 'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' d ago'}
-  function drawRecent(list){
-    var box=$('recent'),l=$('recentlist');l.textContent='';
-    if(!list||!list.length){box.hidden=true;return}
-    list.forEach(function(r){
-      if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(r.mint||''))return;
-      var a=document.createElement('a');a.href='/coin/'+r.mint;
-      var im=document.createElement('img');im.src=prev(r.bear);im.alt='';a.appendChild(im);
-      var d=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');
-      b.textContent=r.name||('$'+r.symbol);sm.textContent='$'+r.symbol+' · '+ago(r.at);d.appendChild(b);d.appendChild(sm);a.appendChild(d);l.appendChild(a);
+  function drawLaunches(list,count){
+    var b=$('llist');b.textContent='';
+    $('lempty').hidden=!!(list&&list.length);$('lcount').textContent=count?count+' coin'+(count===1?'':'s')+' launched here.':'';
+    (list||[]).forEach(function(r){
+      if(!B58.test(r.mint||''))return;
+      var tr=el('tr'),i=el('td','i');
+      var im=el('img');im.src=r.image||'/favicon.svg';im.alt='';i.appendChild(im);tr.appendChild(i);
+      var n=el('td'),a=el('a',null,r.name||('$'+r.symbol));a.href='/coin/'+r.mint;n.appendChild(a);tr.appendChild(n);
+      tr.appendChild(el('td','t','$'+r.symbol));tr.appendChild(el('td','t',r.dev||''));tr.appendChild(el('td',null,ago(r.at)));
+      b.appendChild(tr);
     });
-    box.hidden=!l.firstChild;
+  }
+  var feeBase='';
+  function setFeeText(){
+    var f=$('feeinfo'),isF=!!(st&&st.founder&&pubkey&&short(pubkey)===st.founder.short);
+    if(!st)return;
+    if(st.platform&&!isF){var pct=st.platform.bps/100;$('feeval').value=(100-pct)+'% you · '+pct+'% ogBit';$('feehint').textContent='You approve the split in your wallet right after the launch';
+      f.hidden=false;f.textContent='';var b=el('b',null,'CREATOR FEES: ');f.appendChild(b);f.appendChild(document.createTextNode('Of the creator fees earned on trades of your coin, '+(100-pct)+'% go to you and '+pct+'% to ogBit. The split is set by your wallet signature after the launch.'))}
+    else{$('feeval').value='All to you';$('feehint').textContent=isF?'Founder launch: all creator fees go to your wallet':'Earned on every trade of your coin';f.hidden=true}
   }
   function refresh(){
-    return fetch('/api/bears').then(function(r){return r.json()}).then(function(j){
-      st=j;
-      var n=$('net');n.textContent=j.cluster==='mainnet'?'mainnet':'devnet · test';n.className='net'+(j.cluster==='mainnet'?' main':'');
-      $('fnet').textContent=j.cluster==='mainnet'?'mainnet, with real SOL':'devnet, which is free test money';
-      $('buyhint').textContent='0 to '+j.maxBuy;$('air').hidden=j.cluster==='mainnet';
-      $('feenote').textContent='';
-      if(j.platform){var pct=j.platform.bps/100;var nb=document.createElement('b');nb.textContent=(100-pct)+'% to you';$('feenote').appendChild(document.createTextNode('Creator fees from trading: '));$('feenote').appendChild(nb);$('feenote').appendChild(document.createTextNode(' and '+pct+'% to ogBit. You approve the split in your wallet right after the launch.'))}
-      else $('feenote').textContent='Creator fees from trading all go to your wallet.';
-      feeNoteBase=$('feenote').textContent;showPick();
-      drawBears();drawFounder();drawRecent(j.recent);drawBoard(j.teams);
-    }).catch(function(){$('count').textContent='Could not load the coin badges. Refresh in a minute.'});
+    var q=pubkey?'?wallet='+encodeURIComponent(pubkey):'';
+    return fetch('/api/state'+q).then(function(r){return r.json()}).then(function(j){
+      st=j;var main=j.cluster==='mainnet';
+      $('net').textContent=main?'Solana Mainnet':'Solana Devnet';$('net').className=main?'main':'';
+      $('chain').value=main?'Solana (Mainnet)':'Solana (Devnet)';
+      $('fnet').textContent=main?'mainnet, with real SOL':'devnet, which is free test money';
+      $('buyhint').textContent='0 to '+j.maxBuy+' SOL, in the same transaction as the launch';$('air').hidden=main;
+      if(j.ca){$('cabar').hidden=false;$('catext').textContent=j.ca}
+      setFeeText();drawLaunches(j.launches,j.count);
+    }).catch(function(){say('Could not load the launchpad. Refresh in a minute.','err')});
   }
-  function drawBoard(t){var b=$('board');if(!b||!t)return;b.textContent='';
-    function side(k,name,cls){var d=document.createElement('div');d.className='side'+(cls?' '+cls:'');var n=document.createElement('b');n.textContent=name+' '+t[k].launched;var s=document.createElement('span');s.textContent=t[k].launched+' of '+t[k].total+' claimed · '+t[k].open+' open';d.appendChild(n);d.appendChild(s);return d}
-    b.appendChild(side('MINER','Miners'));var vs=document.createElement('div');vs.className='vs';vs.textContent='&';b.appendChild(vs);b.appendChild(side('TRADER','Traders','r'));
-    var tot=t.MINER.launched+t.TRADER.launched,bar=document.createElement('div');bar.className='bar';var a=document.createElement('i'),c=document.createElement('i');a.style.background='#f7931a';c.style.background='#3f78b5';var pa=tot?t.MINER.launched/tot*100:50;a.style.width=pa+'%';c.style.width=(100-pa)+'%';bar.appendChild(a);bar.appendChild(c);b.appendChild(bar)}
-  refresh();setInterval(function(){if(!running)refresh()},20000);
+  refresh();setInterval(function(){if(!running)refresh()},30000);
+  $('cacopy').addEventListener('click',function(){var b=this;try{navigator.clipboard.writeText($('catext').textContent).then(function(){b.textContent='Copied'},function(){b.textContent='Select and copy'})}catch(e){b.textContent='Select and copy'}});
 
   function connect(){
     var p=phantom();
     if(!p){say('Phantom was not found in this browser.','err');return Promise.resolve()}
-    return p.connect().then(function(r){pubkey=r.publicKey.toString();$('wlabel').textContent=short(pubkey);$('wbtn').classList.add('on');drawFounder();showPick()}).catch(function(){say('The connection request was declined.','err')});
+    return p.connect().then(function(r){pubkey=r.publicKey.toString();$('wlabel').textContent=short(pubkey);$('wbtn').classList.add('on');setFeeText();refresh()}).catch(function(){say('The connection request was declined.','err')});
   }
   $('wbtn').addEventListener('click',connect);
-  $('rand').addEventListener('click',function(){pickSlot=null;drawBears();showPick();say('ogBit will choose a random open badge when you launch.','ok')});
+
+  /* ---------- review, then launch ---------- */
+  function fields(){
+    var name=$('nm').value.trim(),sym=$('tk').value.trim().toUpperCase().replace(/^\$/,'');
+    var bv=$('buy').value.trim().replace(',','.')||'0';if(/^\./.test(bv))bv='0'+bv;
+    return {name:name,sym:sym,bv:bv};
+  }
+  function check(){
+    var f=fields();
+    if(!st)return 'The launchpad is still loading. Try again in a moment.';
+    if(!f.name)return 'Add a coin name.';
+    if(!f.sym)return 'Add a ticker symbol.';
+    if(!/^[A-Za-z0-9._-]{1,10}$/.test(f.sym))return 'The ticker can use letters and digits, up to 10.';
+    if(!/^\d{1,2}(\.\d{1,3})?$/.test(f.bv)||+f.bv>st.maxBuy)return 'Your first buy must be a number from 0 to '+st.maxBuy+' SOL.';
+    if(!logoUrl)return 'Choose a coin image in Step 3.';
+    return '';
+  }
+  $('rev').addEventListener('click',function(){
+    var e=check();if(e){say(e,'err');return}
+    say('');var f=fields(),isF=!!(st.founder&&pubkey&&short(pubkey)===st.founder.short);
+    $('rvimg').src=logoUrl;var L=$('rvlist');L.textContent='';
+    function row(k,v){L.appendChild(el('dt',null,k));L.appendChild(el('dd',null,v))}
+    row('Coin name',f.name);row('Ticker','$'+f.sym);row('Network',st.cluster==='mainnet'?'Solana Mainnet (real SOL)':'Solana Devnet (test SOL)');row('First buy',f.bv+' SOL');
+    row('Creator fees',st.platform&&!isF?(100-st.platform.bps/100)+'% you · '+st.platform.bps/100+'% ogBit':'All to you');
+    if($('ds').value.trim())row('Description',$('ds').value.trim());
+    $('review').hidden=false;$('review').scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+  $('edit').addEventListener('click',function(){$('review').hidden=true});
 
   function drawLog(){
     var l=$('log');l.textContent='';
@@ -204,10 +243,6 @@
     });
   }
   function step(t){var s={t:t,d:'',st:'run'};steps.push(s);drawLog();return function(stt,d,href){s.st=stt;s.d=d||'';s.href=href||'';drawLog()}}
-  // the founder's own logo: drawn square onto a 512 px canvas and sent as a PNG
-  function logoData(){var f=$('logofile')&&$('logofile').files&&$('logofile').files[0];if(!f||$('customlogo').hidden)return Promise.resolve(null);
-    if(f.size>8*1024*1024)return Promise.reject(new Error('That image is too large.'));
-    return new Promise(function(ok,no){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=c.height=512;var x=c.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,512,512);URL.revokeObjectURL(u);ok(c.toDataURL('image/png'))};im.onerror=function(){URL.revokeObjectURL(u);no(new Error('That file is not an image.'))};im.src=u})}
   function post(path,body,token){return fetch(path,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},token?{Authorization:'Bearer '+token}:{}),body:JSON.stringify(body||{})}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok,status:r.status,json:j}})})}
   function b64(u8){var s='';for(var i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s)}
 
@@ -218,21 +253,19 @@
     try{await window.SparkLaunch.airdrop('devnet',pubkey,1);s('ok','1 devnet SOL requested')}catch(e){s('err','The faucet did not answer. Try https://faucet.solana.com')}
   });
 
-
   /* ---------- creator fees ---------- */
   function feeStepper(){
-    var list=[],el=$('feelog');
-    function draw(){el.textContent='';list.forEach(function(s){var d=document.createElement('div');d.className=s.st==='ok'?'ok':s.st==='err'?'err':s.st==='warn'?'warn':'';d.appendChild(document.createTextNode(s.t+(s.d?': '+s.d:(s.st==='run'?'…':''))));if(s.href&&/^https:\/\//.test(s.href)){var a=document.createElement('a');a.href=s.href;a.target='_blank';a.rel='noopener';a.textContent=' view';d.appendChild(a)}el.appendChild(d)})}
+    var list=[],el0=$('feelog');
+    function draw(){el0.textContent='';list.forEach(function(s){var d=document.createElement('div');d.className=s.st==='ok'?'ok':s.st==='err'?'err':s.st==='warn'?'warn':'';d.appendChild(document.createTextNode(s.t+(s.d?': '+s.d:(s.st==='run'?'…':''))));if(s.href&&/^https:\/\//.test(s.href)){var a=document.createElement('a');a.href=s.href;a.target='_blank';a.rel='noopener';a.textContent=' view';d.appendChild(a)}el0.appendChild(d)})}
     list.length=0;draw();
     return function(t){var s={t:t,d:'',st:'run'};list.push(s);draw();return function(stt,d,href){s.st=stt;s.d=d||'';s.href=href||'';draw()}};
   }
   function feeRow(text,btnLabel,enabled,onClick){
-    var row=document.createElement('div');row.className='feerow';
-    var sp=document.createElement('span');sp.textContent=text;row.appendChild(sp);
-    if(btnLabel){var b=document.createElement('button');b.type='button';b.className='btn'+(enabled?' go':'');b.textContent=btnLabel;b.disabled=!enabled;b.addEventListener('click',onClick);row.appendChild(b)}
+    var row=el('div','feerow'),sp=el('span',null,text);row.appendChild(sp);
+    if(btnLabel){var b=el('button','btn'+(enabled?' go':''),btnLabel);b.type='button';b.disabled=!enabled;b.addEventListener('click',onClick);row.appendChild(b)}
     $('feelist').appendChild(row);return row;
   }
-  var feeBusy=false;
+  var feeBusy=false,feeBusy2=false,keepFeeLog=false;
   $('feechk').addEventListener('click',async function(){
     if(feeBusy||!st)return;
     if(!window.SparkLaunch){$('feelog').textContent='The launch code is missing.';return}
@@ -241,28 +274,25 @@
     var keep=keepFeeLog;keepFeeLog=false;
     var stp=keep?function(){return function(){}}:feeStepper(),d=stp('Reading your fees');
     try{
-      var mine=st.bears.filter(function(b){return b.state==='launched'&&b.dev===pubkey});
-      var split=mine.filter(function(b){return b.split}),plain=mine.filter(function(b){return !b.split});
+      var mj=await fetch('/api/state?wallet='+encodeURIComponent(pubkey)).then(function(r){return r.json()});
+      var mine=mj.mine||[],split=mine.filter(function(b){return b.split}),plain=mine.filter(function(b){return !b.split});
       var vault=0;try{vault=await window.SparkLaunch.creatorFees(st.cluster,pubkey)}catch(e){console.error(e)}
       d('ok',mine.length?mine.length+' coin'+(mine.length>1?'s':'')+' launched here':'no coins launched here from this wallet');
-      for(var i=0;i<split.length;i++){
-        (function(b){
-          var info=null;
-          window.SparkLaunch.distributableFees(st.cluster,b.mint).then(function(r){info=r;show()}).catch(function(){info=false;show()});
-          var row=null;
-          function show(){
-            if(row)row.remove();
-            var label='$'+b.symbol+' (split): '+(info?info.sol.toFixed(6)+' SOL waiting':info===false?'could not read':'reading…');
-            row=feeRow(label,'Pay out',!!(info&&info.canDistribute&&!feeBusy2),async function(){
-              if(feeBusy2)return;feeBusy2=true;
-              var s2=feeStepper();
-              try{await window.SparkLaunch.distributeCoinFees({cluster:st.cluster,wallet:phantom(),user:pubkey,mint:b.mint},s2)}catch(e){console.error(e)}
-              feeBusy2=false;keepFeeLog=true;$('feechk').click();
-            });
-          }
-          show();
-        })(split[i]);
-      }
+      split.forEach(function(b){
+        var info=null,row=null;
+        window.SparkLaunch.distributableFees(st.cluster,b.mint).then(function(r){info=r;show()}).catch(function(){info=false;show()});
+        function show(){
+          if(row)row.remove();
+          var label='$'+b.symbol+' (split): '+(info?info.sol.toFixed(6)+' SOL waiting':info===false?'could not read':'reading…');
+          row=feeRow(label,'Pay out',!!(info&&info.canDistribute&&!feeBusy2),async function(){
+            if(feeBusy2)return;feeBusy2=true;
+            var s2=feeStepper();
+            try{await window.SparkLaunch.distributeCoinFees({cluster:st.cluster,wallet:phantom(),user:pubkey,mint:b.mint},s2)}catch(e){console.error(e)}
+            feeBusy2=false;keepFeeLog=true;$('feechk').click();
+          });
+        }
+        show();
+      });
       if(plain.length||vault>0){feeRow('Fees from coins without a split: '+vault.toFixed(6)+' SOL','Claim',vault>0,async function(){
         if(feeBusy2)return;feeBusy2=true;var s3=feeStepper();
         try{await window.SparkLaunch.claimCreatorFees({cluster:st.cluster,wallet:phantom(),user:pubkey},s3)}catch(e){console.error(e)}
@@ -272,106 +302,82 @@
     }catch(e){console.error(e);d('err','Could not read your fees. Try again.')}
     feeBusy=false;$('feechk').disabled=false;
   });
-  var feeBusy2=false,keepFeeLog=false;
 
+  /* ---------- the launch ---------- */
   $('go').addEventListener('click',async function(){
     if(running||!st)return;
+    var bad=check();if(bad){say(bad,'err');$('review').hidden=true;return}
     steps=[];drawLog();say('');$('result').classList.remove('on');
-    var name=$('nm').value.trim(),sym=$('tk').value.trim().toUpperCase().replace(/^\$/,'');
     if(!window.SparkLaunch){say('The launch code is missing. Run npm run build on the server.','err');return}
-    if(!name||!sym){say('Add a name and a ticker first.','err');return}
-    if(!/^[A-Za-z0-9._-]{1,10}$/.test(sym)){say('The ticker can use letters and digits, up to 10.','err');return}
-    var bv=$('buy').value.trim().replace(',','.')||'0';if(/^\./.test(bv))bv='0'+bv;
-    if(!/^\d{1,2}(\.\d{1,3})?$/.test(bv)||+bv>st.maxBuy){say('Your first buy must be a number from 0 to '+st.maxBuy+' SOL.','err');return}
-    running=true;$('go').disabled=true;
+    var f=fields(),name=f.name,sym=f.sym,bv=f.bv;
+    running=true;$('go').disabled=true;$('rev').disabled=true;
     var token=null,gm=null;
-    // Founder coin on mainnet: open a tab now (while the click still counts), point it at GMGN once the coin exists.
+    // Founder wallet on mainnet: open a tab now (while the click still counts), point it at GMGN once the coin exists.
     var isFounderWallet=!!(st.founder&&pubkey&&short(pubkey)===st.founder.short);
-    if((pickSlot==='founder'||isFounderWallet)&&st.cluster==='mainnet'){try{gm=window.open('about:blank','_blank')}catch(e){gm=null}}
+    if(isFounderWallet&&st.cluster==='mainnet'){try{gm=window.open('about:blank','_blank')}catch(e){gm=null}}
     try{
       if(!pubkey){await connect();if(!pubkey)return}
       var p=phantom();
       step('Wallet')('ok',short(pubkey));
-      var s1=step('Sign in and pick the badge');
+      var s1=step('Sign in');
       var ch=await post('/api/challenge',{wallet:pubkey});
       if(!ch.ok){s1('err',ch.json.error||'server replied '+ch.status);return}
       var signed;
       try{signed=await p.signMessage(new TextEncoder().encode(ch.json.message),'utf8')}catch(e){s1('err','The signature request was declined.');return}
-      var rs=await post('/api/reserve',{wallet:pubkey,nonce:ch.json.nonce,signature:b64(signed.signature||signed),slot:pickSlot||'random'});
-      if(!rs.ok){s1('err',rs.json.error||'server replied '+rs.status);refresh();return}
-      token=rs.json.token;pickSlot=rs.json.slot;var isFounder=!!rs.json.founder;showPick();
-      s1('ok',bearName(rs.json.slot));
+      var rs=await post('/api/reserve',{wallet:pubkey,nonce:ch.json.nonce,signature:b64(signed.signature||signed)});
+      if(!rs.ok){s1('err',rs.json.error||'server replied '+rs.status);return}
+      token=rs.json.token;var isFounder=!!rs.json.founder;
+      s1('ok','signed');
       var s2=step('Coin details');
-      var logo=null;try{logo=await logoData()}catch(le){s2('err',le.message||'Could not read that logo.');return}
-      var md=await post('/api/metadata',{logo:logo,name:name,symbol:sym,description:$('ds').value.trim(),twitter:$('tw').value.trim(),website:$('ws').value.trim()},token);
+      var md=await post('/api/metadata',{logo:logoUrl,name:name,symbol:sym,description:$('ds').value.trim(),twitter:$('tw').value.trim(),website:$('ws').value.trim()},token);
       if(!md.ok){s2('err',md.json.error||'server replied '+md.status);return}
-      s2('ok','logo and metadata saved');
+      s2('ok','image and metadata saved');
       var hint=null;
       try{var lr=await fetch('/api/lut',{headers:{Authorization:'Bearer '+token}});if(lr.ok)hint=(await lr.json()).table}catch(e3){}
       var sh=null;
       if(!isFounder&&st.platform&&st.platform.wallet!==pubkey)sh=[{address:pubkey,shareBps:10000-st.platform.bps},{address:st.platform.wallet,shareBps:st.platform.bps}];
       var out=await window.SparkLaunch.createCoin({cluster:st.cluster,wallet:p,user:pubkey,name:name,symbol:sym,uri:md.json.uri,devBuySol:+bv,shareholders:sh,allowSplitFallback:st.cluster==='devnet',tableHint:hint,
         onTable:function(t){return fetch('/api/lut',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({table:t})}).catch(function(){})}},step);
-      var s3=step('Lock the badge');
+      var s3=step('List the coin');
       var ln=null;
       for(var tries=0;tries<3;tries++){ln=await post('/api/launched',{mint:out.mint,signature:out.signature,splitSignature:out.splitSignature||''},token);if(ln.ok||ln.status===409)break;await new Promise(function(ok){setTimeout(ok,2500)})}
-      var lockFailed=!(ln&&ln.ok);
-      if(!lockFailed)s3('ok',bearName(pickSlot)+' is now locked to $'+sym);else s3('warn',(ln&&ln.json.error)||'Could not confirm. Your coin exists on-chain.');
+      var listFailed=!(ln&&ln.ok);
+      if(!listFailed)s3('ok','$'+sym+' is on the Launches list');else s3('warn',(ln&&ln.json.error)||'Could not confirm. Your coin exists on-chain.');
       var box=$('result');box.textContent='';
-      var h=document.createElement('div');h.textContent='Your coin is live. Mint address:';box.appendChild(h);
-      var m=document.createElement('div');m.style.cssText='margin:8px 0;color:#1c5ba8;font-family:Courier New,monospace';m.textContent=out.mint;box.appendChild(m);
-      var cp=document.createElement('button');cp.className='cp';cp.type='button';cp.textContent='Copy';cp.onclick=function(){try{navigator.clipboard.writeText(out.mint).then(function(){cp.textContent='Copied'},function(){cp.textContent='Select and copy'})}catch(e){cp.textContent='Select and copy'}};box.appendChild(cp);
+      box.appendChild(el('div',null,'Your coin is live. Mint address:'));
+      var m=el('div',null,out.mint);m.style.cssText='margin:6px 0;font-family:Courier New,monospace';box.appendChild(m);
+      var cp=el('button','cp','Copy');cp.type='button';cp.onclick=function(){try{navigator.clipboard.writeText(out.mint).then(function(){cp.textContent='Copied'},function(){cp.textContent='Select and copy'})}catch(e){cp.textContent='Select and copy'}};box.appendChild(cp);
       var M=out.mint,link=st.cluster==='mainnet'?'https://pump.fun/coin/'+M:'https://explorer.solana.com/address/'+M+'?cluster=devnet';
-      var a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent=st.cluster==='mainnet'?'Open on pump.fun':'Open on Solana Explorer (devnet)';a.style.cssText='margin-left:12px;color:#1c5ba8';box.appendChild(a);
-      var n=document.createElement('div');n.style.marginTop='10px';
+      var a=el('a',null,st.cluster==='mainnet'?'Open on pump.fun':'Open on Solana Explorer (devnet)');a.href=link;a.target='_blank';a.rel='noopener';a.style.marginLeft='12px';box.appendChild(a);
+      var n=el('div');n.style.marginTop='8px';
       var parts=[];
-      if(sh)parts.push(out.splitError?'The fee split did NOT go through ('+out.splitError+'), so creator fees currently go only to you. ogBit expects its 5%, so please set the split from pump.fun.':'Creator fee split confirmed: '+(100-st.platform.bps)+'% you, '+(st.platform.bps/100)+'% ogBit.');
+      if(sh)parts.push(out.splitError?'The fee split did NOT go through ('+out.splitError+'), so creator fees currently go only to you. ogBit expects its 5%, so please set the split from pump.fun.':'Creator fee split confirmed: '+(100-st.platform.bps/100)+'% you, '+(st.platform.bps/100)+'% ogBit.');
       if(+bv>0)parts.push(out.atomic?'Your first buy landed in the same transaction as the launch.':'WARNING: the launch and your buy were separate transactions, so someone could have bought in between.'+(out.buyError?' The buy did not go through, see the log.':''));
       n.textContent=parts.join(' ');box.appendChild(n);
-      if(lockFailed){
-        var rl=document.createElement('button');rl.type='button';rl.className='btn';rl.style.cssText='margin-top:10px';rl.textContent='Try locking the badge again';
-        rl.onclick=async function(){rl.disabled=true;var s4=step('Lock the badge');var rr=await post('/api/launched',{mint:out.mint,signature:out.signature,splitSignature:out.splitSignature||''},token);
-          if(rr.ok){s4('ok','locked');rl.remove();refresh()}else{s4('warn',rr.json.error||'Still could not confirm. Your coin is live; the ogBit owner can attach it to its badge.');rl.disabled=false}};
+      if(listFailed){
+        var rl=el('button','btn','Try listing the coin again');rl.type='button';rl.style.marginTop='8px';
+        rl.onclick=async function(){rl.disabled=true;var s4=step('List the coin');var rr=await post('/api/launched',{mint:out.mint,signature:out.signature,splitSignature:out.splitSignature||''},token);
+          if(rr.ok){s4('ok','listed');rl.remove();refresh()}else{s4('warn',rr.json.error||'Still could not confirm. Your coin is live; the ogBit owner can list it.');rl.disabled=false}};
         box.appendChild(rl);
       }
-      if((isFounder||isFounderWallet)&&st.cluster==='mainnet'){
+      // Open the coin page, under the steps.
+      if(B58.test(M)){var cpb=el('div');cpb.style.marginTop='10px';var ca=el('a','btn go','Open coin page');ca.href='/coin/'+M;cpb.appendChild(ca);box.appendChild(cpb)}
+      if(isFounderWallet&&st.cluster==='mainnet'){
         var gu='https://gmgn.ai/sol/token/'+M,opened=false;
         try{if(gm&&!gm.closed){try{gm.opener=null}catch(e7){}gm.location.href=gu;opened=true}}catch(e5){}
-        var gw=document.createElement('div');gw.style.cssText='margin-top:14px';
-        var ga=document.createElement('a');ga.href=gu;ga.target='_blank';ga.rel='noopener';ga.className='btn';ga.textContent=opened?'GMGN opened in a new tab. Open it again':'Open on GMGN';ga.style.cssText='display:inline-block;text-decoration:none;border-color:#1c5ba8;color:#fff';gw.appendChild(ga);
-        if(!opened){var gn=document.createElement('div');gn.style.cssText='margin-top:6px;font-size:13px;opacity:.8';gn.textContent='Your browser did not open GMGN by itself (pop-ups are often blocked). Press the button, and allow pop-ups for this site to have it open on its own next time.';gw.appendChild(gn)}
+        var gw=el('div');gw.style.marginTop='10px';
+        var ga=el('a','btn',opened?'GMGN opened in a new tab. Open it again':'Open on GMGN');ga.href=gu;ga.target='_blank';ga.rel='noopener';gw.appendChild(ga);
+        if(!opened){var gn=el('div','note','Your browser did not open GMGN by itself (pop-ups are often blocked). Press the button, and allow pop-ups for this site to have it open on its own next time.');gn.style.marginTop='6px';gw.appendChild(gn)}
         box.appendChild(gw);gm=null;
       }
-      box.classList.add('on');pickSlot=null;showPick();refresh();
+      box.classList.add('on');$('review').hidden=true;refresh();
     }catch(e){console.error(e)}
     finally{
       if(gm){try{gm.close()}catch(e6){}}
       if(token&&!$('result').classList.contains('on')){post('/api/release',{},token).then(refresh)}
-      running=false;$('go').disabled=false;
+      running=false;$('go').disabled=false;$('rev').disabled=false;
     }
   });
-})();
-
-/* BTC / SOL ticker */
-(function(){
-  const box=document.getElementById('ticker'),eb=document.getElementById('pbtc'),es=document.getElementById('psol');
-  if(!box)return;
-  const last={};
-  const fmt=(n,d)=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
-  function put(el,key,val,d){
-    if(!(val>0))return;
-    const tk=el.parentNode;
-    if(last[key]!=null&&val!==last[key]){tk.classList.remove('up','dn');tk.classList.add(val>last[key]?'up':'dn');}
-    last[key]=val;el.textContent=key==='btc'?'$'+(val/1000).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'K':fmt(val,2);
-    tk.title=(key==='btc'?'Bitcoin ':'Solana ')+fmt(val,2);
-  }
-  async function tick(){
-    try{
-      const r=await fetch('/api/prices',{cache:'no-store'});const j=await r.json();
-      if(j&&j.btc>0&&j.sol>0){put(eb,'btc',j.btc,0);put(es,'sol',j.sol,2);box.hidden=false;}
-    }catch(e){}
-  }
-  tick();setInterval(tick,30000);
 })();
 </script>
 </body>

@@ -2,7 +2,7 @@
   "name": "ogbit",
   "version": "0.1.0",
   "private": true,
-  "description": "The original coin launchpad: launch a coin on the pump.fun bonding curve and claim an embossed coin badge as its locked logo.",
+  "description": "The original coin launchpad: launch a coin on the pump.fun bonding curve from your own wallet, in a 2011-style site.",
   "scripts": {
     "build": "node build.mjs",
     "start": "node server.js",
