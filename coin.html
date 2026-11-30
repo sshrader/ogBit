@@ -3,59 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Coin · ogBit</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<div class="band">
-  <a href="/"><h1><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f7931a"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#cg)" stroke="#9b5200" stroke-width="3"/><circle cx="32" cy="32" r="22" fill="none" stroke="#b86a08" stroke-width="2"/><polygon points="32,15 46.5,23.5 46.5,40.5 32,49 17.5,40.5 17.5,23.5" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#fff3d6"/></svg>ogBit Coin Launchpad</h1></a>
-  <p>Create a Pump.fun coin in a few steps</p>
-</div>
-<div class="card coin">
-  <div class="toprow">
-    <div class="nav"><a href="/">Create Coin</a><a href="/#launches">Launches</a><a href="/#fees">Creator Fees</a><a href="/#guide">Launch Guide</a></div>
-    <div class="side"><span class="net">Network <b id="net">Solana Devnet</b></span></div>
-  </div>
-  <div class="body">
-<div id="err" class="welcome"><b>That coin is not on ogBit.</b><p>Only coins launched here have a page. <a href="/#launches">See the Launches list</a>.</p></div>
+<header class="hdr"><div class="wrap">
+  <a class="brand" href="/" aria-label="ogBit home"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f7931a"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#cg)" stroke="#9b5200" stroke-width="3"/><circle cx="32" cy="32" r="22" fill="none" stroke="#b86a08" stroke-width="2"/><polygon points="32,15 46.5,23.5 46.5,40.5 32,49 17.5,40.5 17.5,23.5" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#fff3d6"/><ellipse cx="26" cy="19" rx="14" ry="7" fill="#fff" opacity=".28" transform="rotate(-25 26 19)"/></svg><span class="nm"><b>og</b>Bit<span class="tg">the original coin launchpad</span></span></a>
+  <span class="grow"></span>
+  <nav class="pills"><a href="/">Launch</a><a href="/#launches">Coins</a><a href="/#fees">My fees</a><a href="/#guide">Help</a></nav>
+</div></header>
+
+<div class="heroband"><div class="wrap" style="padding-top:10px;padding-bottom:10px"><div class="stats"><div class="stat"><small>Network</small><b id="net">Devnet</b></div></div></div></div>
+
+<div class="wrap" style="margin-top:18px">
+<div id="err" class="panel"><h2 class="ph">That coin is not on ogBit</h2><div class="pb">Only coins launched here have a page. <a href="/#launches">See the coins list</a>.</div></div>
 
 <div id="page" hidden>
-  <section class="hero">
-    <div class="pic"><img id="pic" alt=""></div>
-    <div>
-      <h1 id="name"></h1>
-      <div class="tick" id="tick"></div>
-      <div class="chips" id="chips"></div>
-      <p class="desc" id="desc"></p>
-      <div class="row" id="links" style="margin-top:0"></div>
-    </div>
-  </section>
+  <div class="panel"><div class="pb">
+    <section class="chead">
+      <div class="pic"><img id="pic" alt=""></div>
+      <div>
+        <h1 id="name"></h1>
+        <div class="tick" id="tick"></div>
+        <div class="chips" id="chips"></div>
+        <p class="desc" id="desc"></p>
+        <div class="row" id="links" style="margin-top:0"></div>
+      </div>
+    </section>
+  </div></div>
 
-  <h2>Public numbers report</h2>
-  <div class="box agentbox" id="agentbox"></div>
+  <div class="panel"><h2 class="ph">Public numbers report</h2><div class="pb agentbox" id="agentbox"></div></div>
 
-  <h2>Market</h2>
-  <div class="box"><div class="tiles" id="tiles"></div>
-    <div id="curvebox" style="margin-top:10px">
+  <div class="panel"><h2 class="ph">Market</h2><div class="pb">
+    <div class="tiles" id="tiles"></div>
+    <div id="curvebox" style="margin-top:12px">
       <div class="row" style="justify-content:space-between;margin:0 0 4px"><b>Bonding curve</b><span class="note" id="curvetxt"></span></div>
       <div class="bar"><div id="curvebar" style="width:0"></div></div>
     </div>
-  </div>
+  </div></div>
 
-  <h2>Top holders</h2>
-  <div class="box scroll"><table class="holders"><thead><tr><th>#</th><th>Wallet</th><th></th><th style="text-align:right">Share</th></tr></thead><tbody id="holders"></tbody></table></div>
-  <p class="note" id="holdnote"></p>
+  <div class="panel"><h2 class="ph">Top holders</h2><div class="pb scroll"><table class="holders"><thead><tr><th>#</th><th>Wallet</th><th></th><th style="text-align:right">Share</th></tr></thead><tbody id="holders"></tbody></table><p class="note" id="holdnote" style="margin:8px 0 0"></p></div></div>
 
-  <h2>Dev and launch</h2>
-  <div class="box"><dl class="kv" id="dev"></dl></div>
+  <div class="panel"><h2 class="ph">Dev and launch</h2><div class="pb"><dl class="kv" id="dev"></dl></div></div>
 
   <p class="fine">Numbers are read from the chain and refresh every minute. They describe this coin now and do not predict anything. A coin can lose all of its value. The report only reads and reports public numbers: it does not trade, hold funds or predict anything. ogBit does not vouch for any coin launched here. Nothing here is financial advice.</p>
 </div>
-  </div>
+<div class="foot">ogBit &middot; <a href="/">Launch a coin</a></div>
 </div>
-<div class="foot"><span class="l">ogBit Coin Launchpad</span><span><a href="/">Create a coin</a></span></div>
 
 <script>
 (function(){
@@ -74,7 +70,7 @@
   function draw(j){
     var main=j.cluster==='mainnet',oc=j.onchain||{},cv=oc.curve;
     document.title=j.name+' ($'+j.symbol+') · ogBit';
-    var n=$('net');n.textContent=main?'Solana Mainnet':'Solana Devnet';n.className=main?'main':'';
+    var n=$('net');n.textContent=main?'Mainnet':'Devnet';n.className=main?'main':'';
     $('pic').src=/^\/images\/[a-f0-9]{16}\.png$/.test(j.image||'')?j.image:'/favicon.svg';$('pic').alt=j.name;
     $('name').textContent=j.name;$('tick').textContent='$'+j.symbol;
     var chips=$('chips');chips.textContent='';

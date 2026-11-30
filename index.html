@@ -3,120 +3,138 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>ogBit Coin Launchpad</title>
+<title>ogBit - launch a coin</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<div class="band">
-  <h1><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f7931a"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#cg)" stroke="#9b5200" stroke-width="3"/><circle cx="32" cy="32" r="22" fill="none" stroke="#b86a08" stroke-width="2"/><polygon points="32,15 46.5,23.5 46.5,40.5 32,49 17.5,40.5 17.5,23.5" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#fff3d6"/></svg>ogBit Coin Launchpad</h1>
-  <p>Create a Pump.fun coin in a few steps</p>
-</div>
+<header class="hdr"><div class="wrap">
+  <a class="brand" href="/" aria-label="ogBit home"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f7931a"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#cg)" stroke="#9b5200" stroke-width="3"/><circle cx="32" cy="32" r="22" fill="none" stroke="#b86a08" stroke-width="2"/><polygon points="32,15 46.5,23.5 46.5,40.5 32,49 17.5,40.5 17.5,23.5" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#fff3d6"/><ellipse cx="26" cy="19" rx="14" ry="7" fill="#fff" opacity=".28" transform="rotate(-25 26 19)"/></svg><span class="nm"><b>og</b>Bit<span class="tg">the original coin launchpad</span></span></a>
+  <span class="grow"></span>
+  <nav class="pills nav"><a href="#create" data-tab="create" class="on">Launch</a><a href="#launches" data-tab="launches">Coins</a><a href="#fees" data-tab="fees">My fees</a><a href="#guide" data-tab="guide">Help</a></nav>
+  <button class="wallet" id="wbtn" type="button"><span id="wlabel">Connect wallet</span></button>
+</div></header>
 
-<div class="card">
-  <div class="toprow">
-    <div class="nav"><a href="#create" data-tab="create" class="on">Create Coin</a><a href="#launches" data-tab="launches">Launches</a><a href="#fees" data-tab="fees">Creator Fees</a><a href="#guide" data-tab="guide">Launch Guide</a></div>
-    <div class="side"><span class="net">Network <b id="net">Solana Devnet</b></span><button class="linkbtn" id="wbtn" type="button"><span id="wlabel">Connect Wallet</span></button></div>
+<div class="heroband"><div class="wrap">
+  <div><h1>Launch a coin <span>in three clicks.</span></h1><p>Describe it, add a picture, press go. Your first buy lands in the same transaction as the launch.</p></div>
+  <div class="stats">
+    <div class="stat"><small>Network</small><b id="net">Devnet</b></div>
+    <div class="stat"><small>Coins launched</small><b id="statcount">0</b></div>
+    <div class="stat"><small>Your fees</small><b id="statfee">95%</b></div>
   </div>
-  <div class="body">
+</div></div>
 
-  <!-- Create Coin -->
+<div class="wrap">
+<div class="cols">
+<main>
+
   <section id="tab-create">
-    <div class="ca" id="cabar" hidden><span><b>CA:</b> <code id="catext"></code></span><button class="btn" id="cacopy" type="button">Copy CA</button></div>
-    <div class="welcome"><b>Welcome to ogBit!</b><p>Create your own coin on Pump.fun in a few steps.</p><p><i>You sign everything in your own wallet and pay its network fees.</i></p></div>
-    <div class="notice" id="feeinfo" hidden></div>
+    <ol class="track" id="track">
+      <li class="on" data-s="1"><span class="dot">1</span><span class="t">Describe</span></li>
+      <li data-s="2"><span class="dot">2</span><span class="t">Picture</span></li>
+      <li data-s="3"><span class="dot">3</span><span class="t">First buy</span></li>
+      <li data-s="4"><span class="dot">4</span><span class="t">Review</span></li>
+    </ol>
 
-    <div class="step">
-      <h3>Step 1: Basic Coin Information</h3>
-      <div class="in"><table class="form"><tbody>
-        <tr><td class="k"><label for="nm">Coin Name <span class="req">*</span></label></td><td><input type="text" id="nm" maxlength="32" placeholder="Block Party" autocomplete="off"></td><td class="h">Name shown on Pump.fun</td></tr>
-        <tr><td class="k"><label for="tk">Ticker Symbol <span class="req">*</span></label></td><td><input type="text" id="tk" class="short" maxlength="10" placeholder="BLOCK" autocomplete="off"></td><td class="h">1–10 letters or numbers</td></tr>
-        <tr><td class="k"><label for="ds">Description</label></td><td><textarea id="ds" maxlength="500"></textarea></td><td class="h" id="dscount">0 / 500</td></tr>
-      </tbody></table></div>
+    <div class="panel">
+      <h2 class="ph"><span class="num">1</span>Describe your coin</h2>
+      <div class="pb">
+        <div class="g2">
+          <div class="f"><label for="nm">Coin name <span class="req">*</span></label><input type="text" id="nm" maxlength="32" placeholder="Block Party" autocomplete="off"></div>
+          <div class="f"><label for="tk">Ticker <span class="req">*</span></label><input type="text" id="tk" maxlength="10" placeholder="BLOCK" autocomplete="off"><small>1 to 10 letters or digits</small></div>
+        </div>
+        <div class="f"><label for="ds">What is it about?</label><textarea id="ds" maxlength="500" placeholder="A line or two for the coin page"></textarea><div class="count" id="dscount">0 / 500</div></div>
+      </div>
     </div>
 
-    <div class="step">
-      <h3>Step 2: Network and First Buy</h3>
-      <div class="in"><table class="form"><tbody>
-        <tr><td class="k">Blockchain</td><td><input type="text" class="ro" id="chain" value="Solana (Devnet)" readonly></td><td class="h">Network used to create your coin</td></tr>
-        <tr><td class="k">Launch Platform</td><td><input type="text" class="ro" value="Pump.fun" readonly></td><td class="h">Pump.fun bonding curve</td></tr>
-        <tr><td class="k"><label for="buy">Your First Buy</label></td><td><input type="text" id="buy" class="short" value="0.1" inputmode="decimal"> SOL</td><td class="h" id="buyhint">0 to 5 SOL, in the same transaction as the launch</td></tr>
-        <tr><td class="k">Creator Fees</td><td><input type="text" class="ro" id="feeval" value="All to you" readonly></td><td class="h" id="feehint">Earned on every trade of your coin</td></tr>
-      </tbody></table></div>
-    </div>
-
-    <div class="step">
-      <h3>Step 3: Artwork and Links</h3>
-      <div class="in">
-        <table class="form"><tbody>
-          <tr><td class="k"><label for="logofile">Coin Image <span class="req">*</span></label></td><td><input type="file" id="logofile" accept="image/png,image/jpeg,image/webp,image/gif"></td><td class="h">PNG, JPG, WebP or GIF · Up to 8 MB</td></tr>
-        </tbody></table>
-        <details><summary>Optional links</summary>
-          <table class="form"><tbody>
-            <tr><td class="k"><label for="tw">Twitter / X</label></td><td><input type="text" id="tw" placeholder="@yourcoin or a post link" maxlength="120"></td><td class="h">Handle or x.com link</td></tr>
-            <tr><td class="k"><label for="ws">Website</label></td><td><input type="text" id="ws" placeholder="https://yourcoin.xyz" maxlength="120"></td><td class="h">Must start with https://</td></tr>
-          </tbody></table>
+    <div class="panel">
+      <h2 class="ph"><span class="num">2</span>Add a picture</h2>
+      <div class="pb">
+        <div class="upload">
+          <div id="thumb">No image yet</div>
+          <div class="f" style="margin:0"><label for="logofile">Coin image <span class="req">*</span></label><input type="file" id="logofile" accept="image/png,image/jpeg,image/webp,image/gif"><small>PNG, JPG, WebP or GIF, up to 8 MB. It is cropped to a square. An animated GIF becomes a still picture.</small></div>
+        </div>
+        <details><summary>Add links (optional)</summary>
+          <div class="g2b">
+            <div class="f"><label for="tw">Twitter / X</label><input type="text" id="tw" placeholder="@yourcoin or a post link" maxlength="120"></div>
+            <div class="f"><label for="ws">Website</label><input type="text" id="ws" placeholder="https://yourcoin.xyz" maxlength="120"></div>
+          </div>
         </details>
       </div>
     </div>
 
-    <div class="bottom" id="bottom">
-      <span class="thumb" id="thumb">◇</span>
+    <div class="panel">
+      <h2 class="ph"><span class="num">3</span>Set your first buy</h2>
+      <div class="pb">
+        <div class="g2b">
+          <div class="f"><label for="buy">First buy, in SOL</label><input type="text" id="buy" value="0.1" inputmode="decimal"><small id="buyhint">0 to 5 SOL, in the same transaction as the launch</small></div>
+          <div class="f"><span class="lab">Creator fees</span><div class="feeline"><b id="feeval">All to you</b></div><small id="feehint">Earned on every trade of your coin</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action">
       <span class="who">Your coin <code id="pv">$TICKER</code></span>
       <span class="grow"></span>
-      <button class="btn go lg" id="rev" type="button">Review Coin Launch</button>
+      <button class="btn go lg" id="rev" type="button">Review and launch</button>
       <button class="btn" id="air" type="button" hidden>Get 1 devnet SOL</button>
-      <span class="fine2">Solana network fees are paid in SOL.</span>
     </div>
-    <div class="msg" id="msg" style="margin-top:6px"></div>
+    <div class="msg" id="msg"></div>
 
     <div class="review" id="review" hidden>
-      <h3>Review your coin</h3>
+      <h3>Ready to launch?</h3>
       <div class="rv"><img id="rvimg" alt="Your coin image"><dl id="rvlist"></dl></div>
-      <div class="row"><button class="btn go lg" id="go" type="button">Launch Coin</button><button class="btn" id="edit" type="button">Edit</button></div>
-      <p class="note" style="margin:8px 0 0">Press Launch Coin and your wallet will ask you to sign. Nothing is sent before that.</p>
+      <div class="row"><button class="btn go lg" id="go" type="button">Launch coin</button><button class="btn" id="edit" type="button">Go back</button></div>
+      <p class="note" style="margin:8px 0 0">Your wallet will ask you to sign. Nothing is sent before that, and you pay the Solana network fees in SOL.</p>
     </div>
     <div class="log" id="log"></div>
     <div class="result" id="result"></div>
   </section>
 
-  <!-- Launches -->
   <section id="tab-launches" hidden>
-    <div class="sect"><h2>Launches</h2><p class="note" id="lcount"></p></div>
-    <div class="scroll"><table class="list"><thead><tr><th></th><th>Coin</th><th>Ticker</th><th>Launched by</th><th>When</th></tr></thead><tbody id="llist"></tbody></table></div>
-    <p class="note" id="lempty" style="margin-top:8px" hidden>No coins have been launched here yet.</p>
+    <div class="panel"><h2 class="ph">Coins launched here</h2><div class="pb">
+      <p class="note" id="lcount" style="margin-top:0"></p>
+      <div class="cards" id="llist"></div>
+      <p class="note" id="lempty" hidden>No coins have been launched here yet. Be the first.</p>
+    </div></div>
   </section>
 
-  <!-- Creator fees -->
   <section id="tab-fees" hidden>
-    <div class="sect"><h2>Creator Fees</h2>
-      <p>Every trade on your coin earns creator fees. Connect the wallet you launched from to see what is waiting. Coins launched with the ogBit fee split are paid out to you and ogBit together; the payout asks for your approval and you pay its small network fee.</p></div>
-    <div class="row" style="margin-top:0"><button class="btn go" id="feechk" type="button">Check My Fees</button></div>
-    <div class="log" id="feelog"></div>
-    <div id="feelist"></div>
+    <div class="panel"><h2 class="ph">My creator fees</h2><div class="pb">
+      <p style="margin-top:0">Every trade on your coin earns creator fees. Connect the wallet you launched from to see what is waiting. Coins launched with the ogBit fee split are paid out to you and ogBit together; the payout asks for your approval and you pay its small network fee.</p>
+      <div class="row" style="margin-top:0"><button class="btn go" id="feechk" type="button">Check my fees</button></div>
+      <div class="log" id="feelog" style="margin-top:10px"></div>
+      <div id="feelist"></div>
+    </div></div>
   </section>
 
-  <!-- Launch guide -->
   <section id="tab-guide" hidden>
-    <div class="sect"><h2>Launch Guide</h2>
-      <ol>
-        <li>Press <b>Connect Wallet</b> and approve Phantom.</li>
-        <li>Fill in Step 1 and Step 2. Add a square-ish coin image in Step 3.</li>
-        <li>Press <b>Review Coin Launch</b>, check the summary, then <b>Launch Coin</b>.</li>
+    <div class="panel"><h2 class="ph">Help</h2><div class="pb sect">
+      <ol style="margin-top:0">
+        <li>Press <b>Connect wallet</b> and approve Phantom.</li>
+        <li>Describe your coin, add a picture and choose your first buy.</li>
+        <li>Press <b>Review and launch</b>, check the summary, then <b>Launch coin</b>.</li>
         <li>Sign in your wallet. The coin is created on Pump.fun together with your first buy.</li>
       </ol>
       <p><b>Does ogBit hold my SOL?</b> No. You sign every transaction in your own wallet and pay its fees.</p>
       <p><b>Can I try it first?</b> Yes. ogBit starts on devnet, which uses free test money. Switch to mainnet only when you are ready.</p>
-      <p><b>What happens to my image?</b> Your browser crops it to a square PNG. ogBit hosts it with your coin's metadata so Pump.fun can show it.</p>
-      <p><b>What do coin pages show?</b> Every coin launched here has a page with its public numbers read from the chain: curve progress, holders, dev share and anything worth flagging.</p>
-    </div>
+      <p><b>What happens to my image?</b> Your browser crops it to a square PNG. ogBit hosts it with your coin's details so Pump.fun can show it.</p>
+      <p style="margin-bottom:0"><b>What do coin pages show?</b> Every coin launched here has a page with its public numbers read from the chain: curve progress, holders, dev share and anything worth flagging.</p>
+    </div></div>
   </section>
 
   <p class="fine">Launching creates a real coin on Solana's <span id="fnet">devnet</span>. You sign every transaction in your own wallet and pay its fees; ogBit never holds your SOL. Your first buy goes in the same transaction as the launch, so nobody can buy before you. A coin can lose all of its value. ogBit does not vouch for any coin launched here. Nothing here is financial advice.</p>
-  </div>
+</main>
+
+<aside class="side">
+  <div class="panel"><h2 class="ph">Latest launches</h2><div class="pb"><div class="mini-list" id="sidelist"></div><p class="note" id="sideempty" style="margin:0" hidden>Nothing yet.</p></div></div>
+  <div class="panel"><h2 class="ph">How fees work</h2><div class="pb"><div id="feeinfo" class="note" style="font-size:13px">Creator fees from trading all go to your wallet.</div></div></div>
+  <div class="panel" id="cabar" hidden><h2 class="ph">Token contract</h2><div class="pb ca"><code id="catext"></code><button class="btn" id="cacopy" type="button">Copy address</button></div></div>
+</aside>
 </div>
-<div class="foot"><span class="l">ogBit Coin Launchpad</span><span><a href="#launches" data-tab="launches">Launches</a> &middot; <a href="#guide" data-tab="guide">Launch Guide</a></span></div>
+<div class="foot">ogBit &middot; <a href="#launches" data-tab="launches">Coins</a> &middot; <a href="#guide" data-tab="guide">Help</a></div>
+</div>
 
 <script src="/launch.js"></script>
 <script>
@@ -140,14 +158,19 @@
   showTab((location.hash||'').slice(1));
 
   /* ---------- the preview in the bottom bar ---------- */
+  function track(){
+    var f=fields(),ok1=!!(f.name&&/^[A-Za-z0-9._-]{1,10}$/.test(f.sym)),ok2=!!logoUrl,ok3=!!(st&&/^\d{1,2}(\.\d{1,3})?$/.test(f.bv)&&+f.bv<=st.maxBuy),rv=!$('review').hidden;
+    var state=[ok1,ok2,ok3,false],cur=state.indexOf(false)+1;if(rv)cur=4;
+    [].slice.call(document.querySelectorAll('#track li')).forEach(function(li,i){li.className=state[i]?'done':(i+1===cur?'on':'')});
+  }
   function preview(){var t=$('tk').value.trim().toUpperCase().replace(/^\$/,'');$('pv').textContent='$'+(t||'TICKER')}
-  $('tk').addEventListener('input',preview);
+  $('tk').addEventListener('input',function(){preview();track()});$('nm').addEventListener('input',track);$('buy').addEventListener('input',track);
   $('ds').addEventListener('input',function(){$('dscount').textContent=$('ds').value.length+' / 500'});
 
   /* ---------- the coin image: squared to a PNG in the browser ---------- */
   function squareTo(im,px){var c=document.createElement('canvas');c.width=c.height=px;var x=c.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,px,px);return c.toDataURL('image/png')}
   $('logofile').addEventListener('change',function(){
-    var f=this.files&&this.files[0],my=++imgToken;logoUrl=null;$('thumb').style.backgroundImage='';$('thumb').textContent='◇';
+    var f=this.files&&this.files[0],my=++imgToken;logoUrl=null;$('thumb').style.backgroundImage='';$('thumb').className='';$('thumb').textContent='No image yet';track();
     if(!f)return;
     if(f.size>8*1024*1024){say('That image is too large (8 MB at most).','err');this.value='';return}
     var u=URL.createObjectURL(f),im=new Image();
@@ -155,7 +178,7 @@
       URL.revokeObjectURL(u);if(my!==imgToken)return;
       if(im.width<64||im.height<64){say('That image is too small (64 px at least).','err');return}
       var d=null;[512,384,256].some(function(px){d=squareTo(im,px);return d.length<1.4*1024*1024});
-      logoUrl=d;$('thumb').textContent='';$('thumb').style.backgroundImage='url('+d+')';say('');
+      logoUrl=d;$('thumb').textContent='';$('thumb').className='has';$('thumb').style.backgroundImage='url('+d+')';say('');track();
     };
     im.onerror=function(){URL.revokeObjectURL(u);if(my===imgToken)say('That file could not be read as an image.','err')};
     im.src=u;
@@ -164,31 +187,31 @@
   /* ---------- state from the server ---------- */
   function ago(at){var s=Math.max(0,Math.round((Date.now()-at)/1000));if(s<45)return 'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' d ago'}
   function drawLaunches(list,count){
-    var b=$('llist');b.textContent='';
-    $('lempty').hidden=!!(list&&list.length);$('lcount').textContent=count?count+' coin'+(count===1?'':'s')+' launched here.':'';
-    (list||[]).forEach(function(r){
-      if(!B58.test(r.mint||''))return;
-      var tr=el('tr'),i=el('td','i');
-      var im=el('img');im.src=r.image||'/favicon.svg';im.alt='';i.appendChild(im);tr.appendChild(i);
-      var n=el('td'),a=el('a',null,r.name||('$'+r.symbol));a.href='/coin/'+r.mint;n.appendChild(a);tr.appendChild(n);
-      tr.appendChild(el('td','t','$'+r.symbol));tr.appendChild(el('td','t',r.dev||''));tr.appendChild(el('td',null,ago(r.at)));
-      b.appendChild(tr);
+    var b=$('llist'),sd=$('sidelist');b.textContent='';sd.textContent='';
+    var ok=(list||[]).filter(function(r){return B58.test(r.mint||'')});
+    $('lempty').hidden=!!ok.length;$('sideempty').hidden=!!ok.length;$('statcount').textContent=String(count||0);
+    $('lcount').textContent=count?count+' coin'+(count===1?'':'s')+' launched here, newest first.':'';
+    ok.forEach(function(r,i){
+      var c=el('a','cc');c.href='/coin/'+r.mint;
+      var im=el('img');im.src=r.image||'/favicon.svg';im.alt='';c.appendChild(im);
+      c.appendChild(el('b',null,r.name||('$'+r.symbol)));c.appendChild(el('code',null,'$'+r.symbol));c.appendChild(el('small',null,'by '+(r.dev||'?')+' · '+ago(r.at)));
+      b.appendChild(c);
+      if(i<6){var s=el('a');s.href='/coin/'+r.mint;var im2=el('img');im2.src=r.image||'/favicon.svg';im2.alt='';s.appendChild(im2);var d=el('div');d.appendChild(el('b',null,r.name||('$'+r.symbol)));d.appendChild(el('small',null,'$'+r.symbol+' · '+ago(r.at)));s.appendChild(d);sd.appendChild(s)}
     });
   }
   var feeBase='';
   function setFeeText(){
-    var f=$('feeinfo'),isF=!!(st&&st.founder&&pubkey&&short(pubkey)===st.founder.short);
+    var isF=!!(st&&st.founder&&pubkey&&short(pubkey)===st.founder.short);
     if(!st)return;
-    if(st.platform&&!isF){var pct=st.platform.bps/100;$('feeval').value=(100-pct)+'% you · '+pct+'% ogBit';$('feehint').textContent='You approve the split in your wallet right after the launch';
-      f.hidden=false;f.textContent='';var b=el('b',null,'CREATOR FEES: ');f.appendChild(b);f.appendChild(document.createTextNode('Of the creator fees earned on trades of your coin, '+(100-pct)+'% go to you and '+pct+'% to ogBit. The split is set by your wallet signature after the launch.'))}
-    else{$('feeval').value='All to you';$('feehint').textContent=isF?'Founder launch: all creator fees go to your wallet':'Earned on every trade of your coin';f.hidden=true}
+    if(st.platform&&!isF){var pct=st.platform.bps/100;$('feeval').textContent=(100-pct)+'% you · '+pct+'% ogBit';$('statfee').textContent=(100-pct)+'%';$('feehint').textContent='You approve the split in your wallet right after the launch';
+      $('feeinfo').textContent='Of the creator fees earned on trades of your coin, '+(100-pct)+'% go to you and '+pct+'% to ogBit. The split is set by your wallet signature after the launch.'}
+    else{$('feeval').textContent='All to you';$('statfee').textContent='100%';$('feehint').textContent=isF?'Founder launch: all creator fees go to your wallet':'Earned on every trade of your coin';$('feeinfo').textContent='Creator fees from trading all go to your wallet.'}
   }
   function refresh(){
     var q=pubkey?'?wallet='+encodeURIComponent(pubkey):'';
     return fetch('/api/state'+q).then(function(r){return r.json()}).then(function(j){
       st=j;var main=j.cluster==='mainnet';
-      $('net').textContent=main?'Solana Mainnet':'Solana Devnet';$('net').className=main?'main':'';
-      $('chain').value=main?'Solana (Mainnet)':'Solana (Devnet)';
+      $('net').textContent=main?'Mainnet':'Devnet';$('net').className=main?'main':'';
       $('fnet').textContent=main?'mainnet, with real SOL':'devnet, which is free test money';
       $('buyhint').textContent='0 to '+j.maxBuy+' SOL, in the same transaction as the launch';$('air').hidden=main;
       if(j.ca){$('cabar').hidden=false;$('catext').textContent=j.ca}
@@ -218,7 +241,7 @@
     if(!f.sym)return 'Add a ticker symbol.';
     if(!/^[A-Za-z0-9._-]{1,10}$/.test(f.sym))return 'The ticker can use letters and digits, up to 10.';
     if(!/^\d{1,2}(\.\d{1,3})?$/.test(f.bv)||+f.bv>st.maxBuy)return 'Your first buy must be a number from 0 to '+st.maxBuy+' SOL.';
-    if(!logoUrl)return 'Choose a coin image in Step 3.';
+    if(!logoUrl)return 'Add a coin picture first.';
     return '';
   }
   $('rev').addEventListener('click',function(){
@@ -226,12 +249,12 @@
     say('');var f=fields(),isF=!!(st.founder&&pubkey&&short(pubkey)===st.founder.short);
     $('rvimg').src=logoUrl;var L=$('rvlist');L.textContent='';
     function row(k,v){L.appendChild(el('dt',null,k));L.appendChild(el('dd',null,v))}
-    row('Coin name',f.name);row('Ticker','$'+f.sym);row('Network',st.cluster==='mainnet'?'Solana Mainnet (real SOL)':'Solana Devnet (test SOL)');row('First buy',f.bv+' SOL');
+    row('Coin name',f.name);row('Ticker','$'+f.sym);row('Network',st.cluster==='mainnet'?'Solana mainnet (real SOL)':'Solana devnet (test SOL)');row('First buy',f.bv+' SOL');
     row('Creator fees',st.platform&&!isF?(100-st.platform.bps/100)+'% you · '+st.platform.bps/100+'% ogBit':'All to you');
     if($('ds').value.trim())row('Description',$('ds').value.trim());
-    $('review').hidden=false;$('review').scrollIntoView({behavior:'smooth',block:'nearest'});
+    $('review').hidden=false;track();$('review').scrollIntoView({behavior:'smooth',block:'nearest'});
   });
-  $('edit').addEventListener('click',function(){$('review').hidden=true});
+  $('edit').addEventListener('click',function(){$('review').hidden=true;track()});
 
   function drawLog(){
     var l=$('log');l.textContent='';
@@ -370,7 +393,7 @@
         if(!opened){var gn=el('div','note','Your browser did not open GMGN by itself (pop-ups are often blocked). Press the button, and allow pop-ups for this site to have it open on its own next time.');gn.style.marginTop='6px';gw.appendChild(gn)}
         box.appendChild(gw);gm=null;
       }
-      box.classList.add('on');$('review').hidden=true;refresh();
+      box.classList.add('on');$('review').hidden=true;track();refresh();
     }catch(e){console.error(e)}
     finally{
       if(gm){try{gm.close()}catch(e6){}}
