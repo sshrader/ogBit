@@ -83,7 +83,7 @@ function check(label, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + label 
   r = await (await fetch(base + '/api/state')).json();
   check('platform wallet and 5% are shown when set', r.platform && r.platform.wallet === platformWallet && r.platform.bps === 500);
   r = await fetch(base + '/style.css');
-  check('the style sheet is served', r.status === 200 && /text\/css/.test(r.headers.get('content-type')) && (await r.text()).includes('.hdr'));
+  check('the style sheet is served', r.status === 200 && /text\/css/.test(r.headers.get('content-type')) && (await r.text()).includes('.band'));
   check('the old badge, 3D and cave routes are gone', (await fetch(base + '/api/preview/1.png')).status === 404 && (await fetch(base + '/cave.js')).status === 404 && (await fetch(base + '/api/bears')).status === 404);
   check('the old admin launch page is gone', (await fetch(base + '/launch')).status === 404);
   const home = await fetch(base + '/');
