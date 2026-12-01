@@ -29,6 +29,7 @@ const MAX_TX_BYTES = 1232;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function message(e) {
+  if (e && e.name === 'HolderRewardDisabledError') return 'Pump.fun has holder rewards coins switched off right now. Launch with creator fees to you instead, or try again later.';
   if (e && e.code === 4001) return 'You declined the request.';
   let m = (e && e.message) || String(e);
   const logs = e && e.logs;
@@ -285,9 +286,9 @@ function keysOf(ixs) {
 
 // Addresses that are the same for every launch by this wallet. Found by building the instructions for two different
 // throwaway mints and keeping what the two have in common (the creator's own wallet signs, so it is left out).
-async function sharedAddresses({ global, userKey, amount, lamports, name, symbol, uri }) {
+async function sharedAddresses({ global, userKey, amount, lamports, name, symbol, uri, holderReward }) {
   const build = (mint) => PUMP_SDK.createV2AndBuyV2Instructions({
-    global, mint, name, symbol, uri, creator: userKey, user: userKey, amount, quoteAmount: lamports, mayhemMode: false, slippage: 1
+    global, mint, name, symbol, uri, creator: userKey, user: userKey, amount, quoteAmount: lamports, mayhemMode: false, slippage: 1, holderReward: !!holderReward
   });
   const [a, b] = await Promise.all([build(Keypair.generate().publicKey), build(Keypair.generate().publicKey)]);
   const kb = keysOf(b);
@@ -373,7 +374,7 @@ async function ensureLookupTable({ step, conn, cfg, wallet, userKey, keys, table
 }
 
 // Create the coin and buy it in one transaction. Throws before anything is sent if it cannot be built.
-async function createAndBuy({ step, conn, cfg, wallet, userKey, mint, name, symbol, uri, lamports, devBuySol, priorityMicroLamports, tableHint, onTable }) {
+async function createAndBuy({ step, conn, cfg, wallet, userKey, mint, name, symbol, uri, lamports, devBuySol, holderReward, priorityMicroLamports, tableHint, onTable }) {
   const online = new OnlinePumpSdk(conn);
   const built = await phase(step, 'Build create + buy', async (done) => {
     const global = await online.fetchGlobal();
@@ -384,9 +385,9 @@ async function createAndBuy({ step, conn, cfg, wallet, userKey, mint, name, symb
     if (amount.lten(0)) throw new Error('That dev buy size returns no tokens. Try a larger amount.');
     const ixs = await PUMP_SDK.createV2AndBuyV2Instructions({
       global, mint: mint.publicKey, name, symbol, uri, creator: userKey, user: userKey,
-      amount, quoteAmount: lamports, mayhemMode: false, slippage: 1
+      amount, quoteAmount: lamports, mayhemMode: false, slippage: 1, holderReward: !!holderReward
     });
-    const shared = await sharedAddresses({ global, userKey, amount, lamports, name, symbol, uri });
+    const shared = await sharedAddresses({ global, userKey, amount, lamports, name, symbol, uri, holderReward });
     done('ok', 'Mint ' + mint.publicKey.toBase58() + '. ' + devBuySol + ' SOL for about ' + tokensLabel(amount) + ' tokens, in the same transaction as the launch', explorerAddress(cfg, mint.publicKey.toBase58()));
     return { ixs, shared, amount };
   });
@@ -513,7 +514,7 @@ async function devBuy({ step, conn, cfg, wallet, userKey, mint, lamports, devBuy
 // shareholders is an optional list of { address, shareBps } for the creator fee split (basis points, total 10000).
 // atomic (default true): with a dev buy, create and buy go in ONE transaction so nobody can buy in between.
 // allowSplitFallback: if the one-transaction launch cannot be built, fall back to two transactions. Devnet only.
-export async function createCoin({ cluster, wallet, user, name, symbol, uri, devBuySol, shareholders, atomic, allowSplitFallback, priorityMicroLamports, tableHint, onTable }, step) {
+export async function createCoin({ cluster, wallet, user, name, symbol, uri, devBuySol, shareholders, holderReward, atomic, allowSplitFallback, priorityMicroLamports, tableHint, onTable }, step) {
   const cfg = config(cluster);
   const conn = new Connection(cfg.rpc, 'confirmed');
   const userKey = new PublicKey(user);
@@ -529,12 +530,23 @@ export async function createCoin({ cluster, wallet, user, name, symbol, uri, dev
     done(sol < need ? 'warn' : 'ok', cfg.label + ', balance ' + sol.toFixed(3) + ' SOL' + (sol < need ? '. You may need more. Use the faucet button if the launch fails.' : ''));
   });
 
+  if (holderReward) {
+    shareholders = null; // on a holder rewards coin the creator fee goes to holders, so there is nothing to split
+    // An SDK that does not know holderReward would quietly build a normal coin, so check the instruction really changed first.
+    await phase(step, 'Holder rewards check', async (done) => {
+      const probe = (flag) => PUMP_SDK.createV2Instruction({ mint: Keypair.generate().publicKey, name, symbol, uri, creator: userKey, user: userKey, mayhemMode: false, holderReward: flag });
+      const [off, on] = [await probe(false), await probe(true)];
+      if (!on || !off || !(on.data.length > off.data.length)) throw new Error('This build of ogBit cannot create holder rewards coins yet. Nothing was sent. Launch with creator fees to you instead.');
+      done('ok', 'Creator fees will go to token holders. This cannot be changed later.');
+    });
+  }
+
   const result = { signature: null, mint: mint.publicKey.toBase58(), buySignature: null, buyError: null, splitSignature: null, splitError: null, atomic: false };
   const wantBuy = lamports.gtn(0);
 
   if (wantBuy && atomic !== false) {
     try {
-      result.signature = await createAndBuy({ step, conn, cfg, wallet, userKey, mint, name, symbol, uri, lamports, devBuySol, priorityMicroLamports: priorityMicroLamports != null ? priorityMicroLamports : (cfg.priority || 0), tableHint, onTable });
+      result.signature = await createAndBuy({ step, conn, cfg, wallet, userKey, mint, name, symbol, uri, lamports, devBuySol, holderReward, priorityMicroLamports: priorityMicroLamports != null ? priorityMicroLamports : (cfg.priority || 0), tableHint, onTable });
       result.buySignature = result.signature;
       result.atomic = true;
     } catch (e) {
@@ -555,7 +567,8 @@ export async function createCoin({ cluster, wallet, user, name, symbol, uri, dev
         uri,
         creator: userKey,
         user: userKey,
-        mayhemMode: false
+        mayhemMode: false,
+        holderReward: !!holderReward
       });
       const t = new Transaction().add(ix);
       t.feePayer = userKey;

@@ -39,7 +39,7 @@
       <h3>Step 2: First Buy and Fees</h3>
       <div class="in"><table class="form"><tbody>
         <tr><td class="k"><label for="buy">Your First Buy</label></td><td><input type="text" id="buy" class="short" value="0.1" inputmode="decimal"> SOL</td><td class="h" id="buyhint">0 to 5 SOL, in the same transaction as the launch</td></tr>
-        <tr><td class="k">Creator Fees</td><td><input type="text" class="ro" id="feeval" value="All to you" readonly></td><td class="h" id="feehint">Earned on every trade of your coin</td></tr>
+        <tr><td class="k">Creator Fees</td><td><select id="feemode"><option value="me">To me (creator)</option><option value="holders">To token holders</option></select><div id="feeval" style="margin-top:4px;font-size:12px"></div></td><td class="h" id="feehint">Earned on every trade of your coin</td></tr>
       </tbody></table></div>
     </div>
 
@@ -138,7 +138,7 @@
 
   /* ---------- the preview in the bottom bar ---------- */
   function preview(){var t=$('tk').value.trim().toUpperCase().replace(/^\$/,'');$('pv').textContent='$'+(t||'TICKER')}
-  $('tk').addEventListener('input',preview);
+  $('tk').addEventListener('input',preview);$('feemode').addEventListener('change',setFeeText);
   $('ds').addEventListener('input',function(){$('dscount').textContent=$('ds').value.length+' / 500'});
 
   /* ---------- the coin image: squared to a PNG in the browser ---------- */
@@ -176,10 +176,13 @@
   function setFeeText(){
     var f=$('feeinfo'),isF=!!(st&&st.founder&&pubkey&&short(pubkey)===st.founder.short);
     if(!st)return;
-    if(st.platform&&!isF){var pct=st.platform.bps/100;$('feeval').value=(100-pct)+'% you · '+pct+'% ogBit';$('feehint').textContent='You approve the split in your wallet right after the launch';
+    if(st.platform&&!isF){var pct=st.platform.bps/100;$('feeval').textContent=(100-pct)+'% you · '+pct+'% ogBit';$('feehint').textContent='You approve the split in your wallet right after the launch';
       f.hidden=false;f.textContent='';var b=el('b',null,'CREATOR FEES: ');f.appendChild(b);f.appendChild(document.createTextNode('Of the creator fees earned on trades of your coin, '+(100-pct)+'% go to you and '+pct+'% to ogBit. The split is set by your wallet signature after the launch.'))}
-    else{$('feeval').value='All to you';$('feehint').textContent=isF?'Founder launch: all creator fees go to your wallet':'Earned on every trade of your coin';f.hidden=true}
+    else{$('feeval').textContent='All to you';$('feehint').textContent=isF?'Founder launch: all creator fees go to your wallet':'Earned on every trade of your coin';f.hidden=true}
+    if(holders()){$('feeval').textContent='All to token holders';$('feehint').textContent='Pump.fun pays holders automatically, so you earn no creator fees. Cannot be changed after launch.';
+      f.hidden=false;f.textContent='';f.appendChild(el('b',null,'HOLDER REWARDS: '));f.appendChild(document.createTextNode('Every trade\'s creator fee is paid to the people holding your coin (Pump.fun pays them out, there is nothing to claim). It is permanent, and neither you nor ogBit earn creator fees on this coin.'))}
   }
+  function holders(){return $('feemode')&&$('feemode').value==='holders'}
   function refresh(){
     var q=pubkey?'?wallet='+encodeURIComponent(pubkey):'';
     return fetch('/api/state'+q).then(function(r){return r.json()}).then(function(j){
@@ -223,7 +226,7 @@
     $('rvimg').src=logoUrl;var L=$('rvlist');L.textContent='';
     function row(k,v){L.appendChild(el('dt',null,k));L.appendChild(el('dd',null,v))}
     row('Coin name',f.name);row('Ticker','$'+f.sym);row('Network',st.cluster==='mainnet'?'Solana Mainnet (real SOL)':'Solana Devnet (test SOL)');row('First buy',f.bv+' SOL');
-    row('Creator fees',st.platform&&!isF?(100-st.platform.bps/100)+'% you · '+st.platform.bps/100+'% ogBit':'All to you');
+    row('Creator fees',holders()?'All to token holders (permanent)':st.platform&&!isF?(100-st.platform.bps/100)+'% you · '+st.platform.bps/100+'% ogBit':'All to you');
     if($('ds').value.trim())row('Description',$('ds').value.trim());
     $('review').hidden=false;$('review').scrollIntoView({behavior:'smooth',block:'nearest'});
   });
@@ -331,8 +334,8 @@
       var hint=null;
       try{var lr=await fetch('/api/lut',{headers:{Authorization:'Bearer '+token}});if(lr.ok)hint=(await lr.json()).table}catch(e3){}
       var sh=null;
-      if(!isFounder&&st.platform&&st.platform.wallet!==pubkey)sh=[{address:pubkey,shareBps:10000-st.platform.bps},{address:st.platform.wallet,shareBps:st.platform.bps}];
-      var out=await window.SparkLaunch.createCoin({cluster:st.cluster,wallet:p,user:pubkey,name:name,symbol:sym,uri:md.json.uri,devBuySol:+bv,shareholders:sh,allowSplitFallback:st.cluster==='devnet',tableHint:hint,
+      if(!holders()&&!isFounder&&st.platform&&st.platform.wallet!==pubkey)sh=[{address:pubkey,shareBps:10000-st.platform.bps},{address:st.platform.wallet,shareBps:st.platform.bps}];
+      var out=await window.SparkLaunch.createCoin({cluster:st.cluster,wallet:p,user:pubkey,name:name,symbol:sym,uri:md.json.uri,devBuySol:+bv,shareholders:sh,holderReward:holders(),allowSplitFallback:st.cluster==='devnet',tableHint:hint,
         onTable:function(t){return fetch('/api/lut',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({table:t})}).catch(function(){})}},step);
       var s3=step('List the coin');
       var ln=null;
@@ -347,6 +350,7 @@
       var a=el('a',null,st.cluster==='mainnet'?'Open on pump.fun':'Open on Solana Explorer (devnet)');a.href=link;a.target='_blank';a.rel='noopener';a.style.marginLeft='12px';box.appendChild(a);
       var n=el('div');n.style.marginTop='8px';
       var parts=[];
+      if(holders())parts.push('Creator fees on this coin go to token holders.');
       if(sh)parts.push(out.splitError?'The fee split did NOT go through ('+out.splitError+'), so creator fees currently go only to you. ogBit expects its 5%, so please set the split from pump.fun.':'Creator fee split confirmed: '+(100-st.platform.bps/100)+'% you, '+(st.platform.bps/100)+'% ogBit.');
       if(+bv>0)parts.push(out.atomic?'Your first buy landed in the same transaction as the launch.':'WARNING: the launch and your buy were separate transactions, so someone could have bought in between.'+(out.buyError?' The buy did not go through, see the log.':''));
       n.textContent=parts.join(' ');box.appendChild(n);
