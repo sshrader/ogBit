@@ -29,7 +29,7 @@ export async function launchLabCoin({ cluster, wallet, user, programId, platform
     const { cfg, conn } = await open(cluster);
     const configId = getPdaLaunchpadConfigId(program, NATIVE_MINT, 0, 0).publicKey; // SOL pairs, constant product curve
     const [conf, plat, bal] = await Promise.all([conn.getAccountInfo(configId), conn.getAccountInfo(platformKey), conn.getBalance(userKey)]);
-    if (!conf) throw new Error('The LaunchLab curve settings were not found on ' + cfg.label + '.');
+    if (!conf) throw new Error('The curve settings were not found on ' + cfg.label + '.');
     if (!plat || !plat.owner.equals(program)) throw new Error('The platform account was not found on ' + cfg.label + '. Check PLATFORM_ID.');
     const need = buy * 1.03 + COST;
     if (bal / LAMPORTS_PER_SOL < need) throw new Error('This wallet has ' + (bal / LAMPORTS_PER_SOL).toFixed(3) + ' SOL and the launch needs about ' + need.toFixed(3) + ' SOL.');

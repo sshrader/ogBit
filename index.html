@@ -178,7 +178,7 @@
     var f=$('feeinfo'),isF=!!(st&&st.founder&&pubkey&&short(pubkey)===st.founder.short);
     if(!st)return;
     $('feemode').hidden=LL();$('afterrow').hidden=st.cluster!=='mainnet';
-    if(LL()){$('feeval').textContent='Set by the launchpad (Raydium LaunchLab)';$('feehint').textContent='A platform fee and your creator fee come out of each trade. Claim yours on the My Fees tab.';f.hidden=true;return}
+    if(LL()){$('feeval').textContent='Set by the launchpad';$('feehint').textContent='A platform fee and your creator fee come out of each trade. Claim yours on the My Fees tab.';f.hidden=true;return}
     if(st.platform&&!isF){var pct=st.platform.bps/100;$('feeval').textContent=(100-pct)+'% you · '+pct+'% Epoch One';$('feehint').textContent='You approve the split in your wallet right after the launch';
       f.hidden=false;f.textContent='';var b=el('b',null,'CREATOR FEES: ');f.appendChild(b);f.appendChild(document.createTextNode('Of the creator fees earned on trades of your coin, '+(100-pct)+'% go to you and '+pct+'% to Epoch One. The split is set by your wallet signature after the launch.'))}
     else{$('feeval').textContent='All to you';$('feehint').textContent=isF?'Founder launch: all creator fees go to your wallet':'Earned on every trade of your coin';f.hidden=true}
@@ -230,7 +230,7 @@
     $('rvimg').src=logoUrl;var L=$('rvlist');L.textContent='';
     function row(k,v){L.appendChild(el('dt',null,k));L.appendChild(el('dd',null,v))}
     row('Coin name',f.name);row('Ticker','$'+f.sym);row('Network',st.cluster==='mainnet'?'Solana Mainnet (real SOL)':'Solana Devnet (test SOL)');row('First buy',f.bv+' SOL');
-    row('Creator fees',LL()?'Set by the launchpad (Raydium LaunchLab), claim on My Fees':holders()?'All to token holders (permanent)':st.platform&&!isF?(100-st.platform.bps/100)+'% you · '+st.platform.bps/100+'% Epoch One':'All to you');
+    row('Creator fees',LL()?'Set by the launchpad, claim on My Fees':holders()?'All to token holders (permanent)':st.platform&&!isF?(100-st.platform.bps/100)+'% you · '+st.platform.bps/100+'% Epoch One':'All to you');
     if($('ds').value.trim())row('Description',$('ds').value.trim());
     $('review').hidden=false;$('review').scrollIntoView({behavior:'smooth',block:'nearest'});
   });
@@ -356,7 +356,7 @@
       var m=el('div',null,out.mint);m.style.cssText='margin:6px 0;font-family:Courier New,monospace';box.appendChild(m);
       var cp=el('button','cp','Copy');cp.type='button';cp.onclick=function(){try{navigator.clipboard.writeText(out.mint).then(function(){cp.textContent='Copied'},function(){cp.textContent='Select and copy'})}catch(e){cp.textContent='Select and copy'}};box.appendChild(cp);
       var M=out.mint,link=st.cluster==='mainnet'?(LL()?'https://raydium.io/launchpad/token/?mint=':'https://pump.fun/coin/')+M:'https://explorer.solana.com/address/'+M+'?cluster=devnet';
-      var a=el('a',null,st.cluster==='mainnet'?(LL()?'Open on Raydium':'Open on pump.fun'):'Open on Solana Explorer (devnet)');a.href=link;a.target='_blank';a.rel='noopener';a.style.marginLeft='12px';box.appendChild(a);
+      var a=el('a',null,st.cluster==='mainnet'?(LL()?'Open trading page':'Open on pump.fun'):'Open on Solana Explorer (devnet)');a.href=link;a.target='_blank';a.rel='noopener';a.style.marginLeft='12px';box.appendChild(a);
       var n=el('div');n.style.marginTop='8px';
       var parts=[];
       if(LL())parts.push('Creator fees on this coin are set by the platform. Claim yours on the My Fees tab.');

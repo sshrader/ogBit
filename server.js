@@ -299,7 +299,7 @@ async function verifyLaunch(c, sig, mint, venue) {
   const signers = keys.slice(0, (msg && msg.header && msg.header.numRequiredSignatures) || 1);
   if (venue === 'launchlab') {
     const program = chain.PROGRAMS[c.cluster];
-    if (!signers.includes(mint) || !keys.includes(program) || !keys.includes(chain.poolFor(mint, program))) return { error: 'That transaction is not a Raydium LaunchLab launch for this coin.' };
+    if (!signers.includes(mint) || !keys.includes(program) || !keys.includes(chain.poolFor(mint, program))) return { error: 'That transaction is not a launch for this coin on this launchpad.' };
     return { wallet: signers[0], signers, venue };
   }
   if (!signers.includes(mint) || !keys.includes(PUMP_PROGRAM)) return { error: 'That transaction is not a pump.fun launch for this coin.' };
