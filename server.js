@@ -394,7 +394,7 @@ async function adminState(req, res) {
   const c = cfg(), d = loadBook(c), now = Date.now();
   const launches = Object.keys(d.launched).sort((x, y) => d.launched[y].at - d.launched[x].at).map((k) => { const L = d.launched[k]; return { id: k, state: 'launched', name: L.name, symbol: L.symbol, mint: L.mint, dev: L.wallet, at: L.at }; });
   const sessions = Object.keys(d.holds).map((k) => ({ id: k, state: 'held', dev: d.holds[k].wallet, holdSeconds: Math.max(0, Math.round((d.holds[k].until - now) / 1000)) }));
-  send(res, 200, { cluster: c.cluster, founderWallet: c.founderWallet || null, platformWallet: c.platformWallet || null, rows: sessions.concat(launches) });
+  send(res, 200, { cluster: c.cluster, founderWallet: c.founderWallet || null, platformWallet: c.platformWallet || null, venue: c.venue, platformId: c.platformId || '', rows: sessions.concat(launches) });
 }
 
 // Owner only: list a coin that is already on the chain, for when the automatic listing did not go through.

@@ -27,8 +27,16 @@
     <div class="fld"><input type="text" id="asig" placeholder="Launch transaction signature"></div>
     <div class="row"><button class="go" id="agoBtn" type="button">List coin</button><span class="msg" id="amsg"></span></div>
   </div></div>
+  <div class="step" id="platbox" hidden><h3>Epoch One platform account</h3><div class="in">
+    <p class="sub">One time per network. The wallet you connect here owns the platform and receives its trade fee. Afterwards set <code>PLATFORM_ID</code> on the server to the address shown and restart. Until then launches use the default platform and Epoch One earns no platform fee. The fees cannot be changed after the platform is created.</p>
+    <p class="sub">Current: <code id="platid">–</code></p>
+    <div class="fld"><label>Platform fee % <input type="text" id="pfee" value="0.5" style="max-width:80px"></label><label>Creator fee % <input type="text" id="cfee" value="0.5" style="max-width:80px"></label></div>
+    <div class="row"><button class="go" id="mkplat" type="button">Create platform</button><button type="button" id="claimplat">Claim platform fees</button></div>
+    <div class="log" id="plog"></div>
+  </div></div>
   </div>
 </div>
+<script src="/launch.js"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)},token='';
@@ -48,6 +56,7 @@
   function draw(j){
     var n=$('net');n.textContent=j.cluster==='mainnet'?'Solana Mainnet':'Solana Devnet';n.className=j.cluster==='mainnet'?'main':'';
     $('attach').hidden=false;$('listbox').hidden=false;
+    $('platbox').hidden=false;$('platid').textContent=j.platformId||'not set (using the default platform)';
     var box=$('list');box.textContent='';
     if(!j.rows.length)box.appendChild(el('p','note','Nothing here yet.'));
     j.rows.forEach(function(b){
@@ -80,6 +89,32 @@
       if(!$('msg').classList.contains('ok'))say('');draw(r.json);
     }).catch(function(){say('Could not reach the server.','err')});
   }
+  var st=null;
+  function plog(t){var d=document.createElement('div');d.textContent=t+'…';$('plog').appendChild(d);return function(s,x){d.className=s;d.textContent=t+(x?': '+x:'')}}
+  async function withWallet(fn){
+    var p=(window.phantom&&window.phantom.solana)||window.solana;
+    $('plog').textContent='';
+    if(!window.SparkLaunch){plog('Launch code')('err','missing. Run npm run build.');return}
+    if(!p){plog('Wallet')('err','Phantom was not found');return}
+    $('mkplat').disabled=$('claimplat').disabled=true;
+    try{
+      var r=await p.connect();st=await fetch('/api/state').then(function(x){return x.json()});
+      if(!st.launchlab){plog('Venue')('err','Set VENUE=launchlab on the server first');throw new Error('This server is not set to the LaunchLab venue.')}
+      await fn(p,r.publicKey.toString());
+    }catch(e){console.error(e);plog('Stopped')('err',(e&&e.message)||String(e))}
+    $('mkplat').disabled=$('claimplat').disabled=false;
+  }
+  $('mkplat').addEventListener('click',function(){withWallet(async function(p,user){
+    var id=await window.SparkLaunch.launchLabCreatePlatform({cluster:st.cluster,programId:st.launchlab.program,wallet:p,user:user,web:location.origin,img:location.origin+'/apple-touch-icon.png',feeBps:Math.round(parseFloat($('pfee').value)*100),creatorFeeBps:Math.round(parseFloat($('cfee').value)*100)},plog);
+    plog('Platform address')('ok',id+'  (set PLATFORM_ID to this)');
+  })});
+  $('claimplat').addEventListener('click',function(){withWallet(async function(p,user){
+    if(!st.launchlab.ownPlatform){plog('Platform')('err','PLATFORM_ID is not set');return}
+    var n=await window.SparkLaunch.launchLabPlatformFees(st.cluster,st.launchlab.program,st.launchlab.platformId);
+    if(!(n>0)){plog('Platform fees')('ok','nothing to claim');return}
+    plog('Waiting')('ok',n.toFixed(6)+' SOL');
+    await window.SparkLaunch.launchLabClaimPlatform({cluster:st.cluster,programId:st.launchlab.program,platformId:st.launchlab.platformId,wallet:p,user:user},plog);
+  })});
   $('go').addEventListener('click',load);
   $('tok').addEventListener('keydown',function(e){if(e.key==='Enter')load()});
 })();
