@@ -431,7 +431,7 @@ const CORS = { 'Access-Control-Allow-Origin': '*' };
 const IMG_MIME = { png: 'image/png' };
 const RPC_METHODS = new Set(['getLatestBlockhash', 'getBlockHeight', 'getAccountInfo', 'getMultipleAccounts', 'getBalance', 'getSlot',
   'simulateTransaction', 'sendTransaction', 'getSignatureStatuses', 'getTransaction', 'getGenesisHash', 'getFeeForMessage',
-  'getMinimumBalanceForRentExemption', 'getRecentPrioritizationFees', 'getTokenAccountBalance', 'getEpochInfo', 'getVersion']);
+  'getMinimumBalanceForRentExemption', 'getRecentPrioritizationFees', 'getTokenAccountBalance', 'getTokenAccountsByOwner', 'getEpochInfo', 'getVersion']);
 
 // The launch page remembers its lookup table here too, because some browsers will not keep it.
 // The page only uses a table that the connected wallet controls, so a wrong value here can do no harm.
