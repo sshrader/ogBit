@@ -89,7 +89,8 @@
       ab.appendChild(el('p','stamp',j.report.note+' Updated '+new Date(j.report.at).toLocaleTimeString()+'.'));
     }
     var L=$('links');L.textContent='';
-    ext(L,main?'https://pump.fun/coin/'+j.mint:addr(j.cluster,j.mint),main?'Trade on pump.fun':'Open on Solana Explorer (devnet)','btn go');
+    var ll=j.venue==='launchlab';
+    ext(L,main?(ll?'https://raydium.io/launchpad/token/?mint=':'https://pump.fun/coin/')+j.mint:addr(j.cluster,j.mint),main?(ll?'Trade on Raydium':'Trade on pump.fun'):'Open on Solana Explorer (devnet)','btn go');
     if(j.twitter)ext(L,j.twitter,'X / Twitter');
     if(j.website)ext(L,j.website,'Website');
     var cp=el('button','btn','Copy mint');cp.type='button';copy(cp,j.mint);L.appendChild(cp);

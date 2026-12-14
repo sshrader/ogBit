@@ -263,6 +263,37 @@ function check(label, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + label 
   check('rpc proxy blocks batches', r.status === 400);
   delete process.env.CLUSTER;
 
+  // Raydium LaunchLab venue
+  {
+    const chain = require('../chain.js');
+    process.env.VENUE = 'launchlab';
+    const ls = await (await fetch(base + '/api/state')).json();
+    check('launchlab venue is reported with its program and a default platform', ls.venue === 'launchlab' && ls.launchlab && ls.launchlab.program === chain.PROGRAMS.devnet && !!ls.launchlab.platformId && ls.platform === null, JSON.stringify(ls).slice(0, 220));
+    const llw = newWallet(), llMint = b58encode(crypto.randomBytes(32)), llSig = sigOf();
+    const xl = await reserve(llw); await post('/api/metadata', { name: 'Lab', symbol: 'LAB', description: '', logo: coinImg(128) }, xl.json.token);
+    // a pump.fun transaction is refused on this venue
+    const ps = sigOf(); txs[ps] = launchTx(llw.address, llMint);
+    r = await post('/api/launched', { mint: llMint, signature: ps }, xl.json.token);
+    check('launchlab venue refuses a pump.fun launch', r.status === 422, String(r.status));
+    // a LaunchLab transaction lists
+    txs[llSig] = { meta: { err: null }, transaction: { message: { header: { numRequiredSignatures: 2 }, accountKeys: [llw.address, llMint, chain.PROGRAMS.devnet, chain.poolFor(llMint, chain.PROGRAMS.devnet), '11111111111111111111111111111111'] } } };
+    r = await post('/api/launched', { mint: llMint, signature: llSig }, xl.json.token);
+    check('launchlab venue lists a LaunchLab launch', r.status === 200, String(r.status));
+    // reading a pool: status 0 = on the curve, 1 = ready to graduate
+    const pool = Buffer.alloc(429);
+    pool[17] = 0; pool[18] = 6; pool[19] = 9;
+    pool.writeBigUInt64LE(1000000000000000n, 21); pool.writeBigUInt64LE(1073000000000000n, 37); pool.writeBigUInt64LE(30000000000n, 45);
+    pool.writeBigUInt64LE(100000000000000n, 53); pool.writeBigUInt64LE(5000000000n, 61); pool.writeBigUInt64LE(85000000000n, 69);
+    const pr = chain.readPool(pool.toString('base64'));
+    check('a LaunchLab pool is read', pr && pr.status === 0 && pr.realB === 5000000000n && pr.target === 85000000000n && pr.decimals === 6, JSON.stringify(pr, (k, v) => typeof v === 'bigint' ? String(v) : v));
+    const poolAddr = chain.poolFor(llMint, chain.PROGRAMS.devnet);
+    fake.chain = { getAccountInfo: (p) => ({ value: p[0] === poolAddr ? { data: [pool.toString('base64'), 'base64'] } : null }), getTokenSupply: () => ({ value: { amount: '1000000000000000', decimals: 6, uiAmountString: '1000000000' } }) };
+    const oc = await chain.coinChain((m, pa) => Promise.resolve(fake.chain[m] ? fake.chain[m](pa) : null), llMint, llw.address, '', chain.PROGRAMS.devnet);
+    check('coinChain reads a LaunchLab curve in the shared shape', oc.curve && !oc.curve.complete && Math.abs(oc.curve.progress - 5.88) < 0.05 && oc.curve.raisedSol === 5 && oc.curve.vSol > 0 && oc.curve.vTok > 0 && oc.curve.address === poolAddr, JSON.stringify(oc.curve));
+    fake.chain = null;
+    delete process.env.VENUE;
+  }
+
   server.close(); fakeRpc.close();
   // agent art and the agent report, no server needed
   {

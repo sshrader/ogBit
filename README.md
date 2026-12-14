@@ -31,7 +31,9 @@ Needs Node 20 or newer. The server itself uses no packages; only the browser lau
 | `CLUSTER` | `devnet` (default) or `mainnet`. Each keeps its own list of launches. |
 | `RPC_URL` | Your private **mainnet** RPC URL (for example Helius). Used only when `CLUSTER=mainnet`. A Helius URL also gives full holder counts. |
 | `DEVNET_RPC_URL` | Optional private devnet endpoint. |
-| `PLATFORM_WALLET` | Receives 5% of each coin's creator fees. If unset, there is no split. |
+| `VENUE` | `pump` (default) launches on pump.fun. `launchlab` launches on Raydium LaunchLab (SOL pair, graduates to Raydium CPMM). |
+| `PLATFORM_ID` | LaunchLab only. The LaunchLab platform account that earns the platform fee. If unset, Raydium's own platform is used, so ogBit earns nothing. A platform made from the same wallet in Vert Pad can be reused here. |
+| `PLATFORM_WALLET` | pump.fun only: receives 5% of each coin's creator fees. If unset, there is no split. |
 | `FOUNDER_WALLET` | Launches from this wallet keep all fees and open GMGN on mainnet. |
 | `TOKEN_CA` | Optional. Shows a contract-address bar with a Copy button on the Create Coin tab. |
 | `PUBLIC_URL` | This service's domain, used in each coin's metadata and image links. Set it before any mainnet launch: those links are permanent. |
@@ -45,3 +47,6 @@ Needs Node 20 or newer. The server itself uses no packages; only the browser lau
 - Names, tickers and descriptions go through a basic word filter only. ogBit does not vouch for any coin.
 - Back up the data folder. It holds the launch list and every coin image.
 - Nothing here is financial advice.
+
+## LaunchLab venue
+Set `VENUE=launchlab`, run `npm run build` (the bundle now includes the Raydium SDK), and redeploy. Creator fees are set by the platform account, so there is no 95/5 wallet split and no holder-rewards option; creators claim their fees from the Creator Fees tab. Ported from the Vert Pad code and not yet tested in this repo on devnet.

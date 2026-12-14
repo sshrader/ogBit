@@ -40,6 +40,10 @@ function findPda(seeds, programId) {
   }
   throw new Error('No program address found');
 }
+const NATIVE_MINT = 'So11111111111111111111111111111111111111112';
+// Raydium LaunchLab programs, and the pool of a coin quoted in SOL (seeds as in raydium-sdk-V2 launchpad/pda.ts).
+const PROGRAMS = { mainnet: 'LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj', devnet: 'DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6' };
+const poolFor = (mint, program) => findPda([Buffer.from('pool'), b58decode(mint), b58decode(NATIVE_MINT)], program);
 const curveFor = (mint) => findPda([Buffer.from('bonding-curve'), b58decode(mint)], PUMP);
 
 function readCurve(b64) {
@@ -89,7 +93,16 @@ async function launchScan(rpc, mint, dev) {
 }
 
 // rpc(method, params) returns the JSON-RPC result. url is only used to spot a Helius endpoint (it can count holders in one call).
-async function coinChain(rpc, mint, dev, url) {
+// Byte offsets follow LaunchpadPool in raydium-sdk-V2 launchpad/layout.ts.
+function readPool(b64) {
+  const d = Buffer.from(b64, 'base64');
+  if (d.length < 365) return null;
+  const u64 = (o) => d.readBigUInt64LE(o), key = (o) => b58encode(d.subarray(o, o + 32));
+  return { status: d[17], decimals: d[18], quoteDecimals: d[19], supply: u64(21), virtualA: u64(37), virtualB: u64(45), realA: u64(53), realB: u64(61), target: u64(69), vaultA: key(269), creator: key(333) };
+}
+
+// program: the LaunchLab program address for a LaunchLab coin; leave it out for a pump.fun coin.
+async function coinChain(rpc, mint, dev, url, program) {
   const out = { supply: null, decimals: 6, curve: null, holders: null, holderCount: null, devHoldPct: null, top10Pct: null, errors: [] };
   const attempt = async (label, fn) => { try { return await fn(); } catch (e) { out.errors.push(label); return null; } };
 
@@ -97,17 +110,36 @@ async function coinChain(rpc, mint, dev, url) {
   let supply = 0n;
   if (sup && sup.value) { supply = BigInt(sup.value.amount); out.decimals = sup.value.decimals; out.supply = Number(sup.value.uiAmountString || sup.value.uiAmount || 0); }
 
-  const curveAddr = curveFor(mint);
-  const acct = await attempt('curve', () => rpc('getAccountInfo', [curveAddr, { encoding: 'base64' }]));
-  const cv = acct && acct.value && acct.value.data ? readCurve(acct.value.data[0]) : null;
-  if (cv) {
-    const dec = 10 ** out.decimals;
-    const priceSol = cv.virtualTokens > 0n ? (Number(cv.virtualSol) / 1e9) / (Number(cv.virtualTokens) / dec) : null;
-    const total = Number(cv.totalSupply) / dec;
-    let progress = cv.complete ? 100 : Number(((INITIAL_REAL_TOKENS - cv.realTokens) * 10000n) / INITIAL_REAL_TOKENS) / 100;
-    progress = Math.max(0, Math.min(100, progress));
-    out.curve = { complete: cv.complete, progress, raisedSol: Number(cv.realSol) / 1e9, priceSol, marketCapSol: priceSol == null ? null : priceSol * total, address: curveAddr, vSol: Number(cv.virtualSol) / 1e9, vTok: Number(cv.virtualTokens) / dec };
-    if (!supply) { supply = cv.totalSupply; out.supply = total; }
+  let curveAddr = curveFor(mint), curveVault = null;
+  if (program) {
+    // Raydium LaunchLab: a constant product curve. Shown in the same shape as the pump.fun curve.
+    curveAddr = poolFor(mint, program);
+    const acct = await attempt('curve', () => rpc('getAccountInfo', [curveAddr, { encoding: 'base64' }]));
+    const p = acct && acct.value && acct.value.data ? readPool(acct.value.data[0]) : null;
+    if (p) {
+      const dec = 10 ** p.decimals, q = 10 ** p.quoteDecimals;
+      const complete = p.status !== 0;
+      const progress = complete ? 100 : Math.max(0, Math.min(100, pct(p.realB, p.target)));
+      const left = p.virtualA - p.realA; // tokens still on the curve
+      const vSol = Number(p.virtualB + p.realB) / q, vTok = Number(left) / dec;
+      const priceSol = !complete && left > 0n ? vSol / vTok : null;
+      const total = Number(p.supply) / dec;
+      curveVault = p.vaultA;
+      out.curve = { complete, migrated: p.status === 2, progress, raisedSol: Number(p.realB) / q, targetSol: Number(p.target) / q, priceSol, marketCapSol: priceSol == null ? null : priceSol * total, address: curveAddr, vSol: complete ? null : vSol, vTok: complete ? null : vTok };
+      if (!supply) { supply = p.supply; out.supply = total; }
+    }
+  } else {
+    const acct = await attempt('curve', () => rpc('getAccountInfo', [curveAddr, { encoding: 'base64' }]));
+    const cv = acct && acct.value && acct.value.data ? readCurve(acct.value.data[0]) : null;
+    if (cv) {
+      const dec = 10 ** out.decimals;
+      const priceSol = cv.virtualTokens > 0n ? (Number(cv.virtualSol) / 1e9) / (Number(cv.virtualTokens) / dec) : null;
+      const total = Number(cv.totalSupply) / dec;
+      let progress = cv.complete ? 100 : Number(((INITIAL_REAL_TOKENS - cv.realTokens) * 10000n) / INITIAL_REAL_TOKENS) / 100;
+      progress = Math.max(0, Math.min(100, progress));
+      out.curve = { complete: cv.complete, progress, raisedSol: Number(cv.realSol) / 1e9, priceSol, marketCapSol: priceSol == null ? null : priceSol * total, address: curveAddr, vSol: Number(cv.virtualSol) / 1e9, vTok: Number(cv.virtualTokens) / dec };
+      if (!supply) { supply = cv.totalSupply; out.supply = total; }
+    }
   }
 
   // The biggest token accounts, with the wallet that owns each.
@@ -119,7 +151,7 @@ async function coinChain(rpc, mint, dev, url) {
       const acc = owners && owners.value && owners.value[i];
       const owner = acc && acc.data && acc.data.parsed && acc.data.parsed.info ? acc.data.parsed.info.owner : null;
       const raw = BigInt(x.amount);
-      return { owner, raw, pct: pct(raw, supply), isCurve: owner === curveAddr, isDev: !!owner && owner === dev };
+      return { owner, raw, pct: pct(raw, supply), isCurve: owner === curveAddr || (!!curveVault && x.address === curveVault), isDev: !!owner && owner === dev };
     });
     // The same wallet can own several accounts, so add them up.
     const byOwner = new Map();
@@ -168,4 +200,4 @@ async function coinChain(rpc, mint, dev, url) {
   return out;
 }
 
-module.exports = { coinChain, curveFor, readCurve, findPda, b58encode, b58decode, isOnCurve };
+module.exports = { coinChain, PROGRAMS, NATIVE_MINT, poolFor, readPool, curveFor, readCurve, findPda, b58encode, b58decode, isOnCurve };

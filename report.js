@@ -95,7 +95,7 @@ const ABILITY_FN = {
   ARCHIVIST(c) {
     const { w, now, launched } = c, o = [], m = (w && w.marks) || {};
     for (const k of ['25', '50', '75', '90']) if (m[k]) o.push({ level: 'good', text: 'First saw it pass ' + k + '% of the curve ' + span(now - m[k]) + ' ago' + (launched && m[k] > launched ? ' (' + span(m[k] - launched) + ' after launch).' : '.') });
-    if (m.grad) o.push({ level: 'good', text: 'Graduated from pump.fun, first seen ' + span(now - m.grad) + ' ago.' });
+    if (m.grad) o.push({ level: 'good', text: 'Graduated from the bonding curve, first seen ' + span(now - m.grad) + ' ago.' });
     if (!o.length) o.push({ level: 'info', text: 'No milestone logged yet. The first one is at 25% of the curve.' });
     return o;
   },
@@ -120,7 +120,7 @@ const ABILITY_FN = {
   },
   SCRIBE(c) {
     const { oc, cv, now, launched } = c, parts = [];
-    if (cv) parts.push((cv.complete ? 'has graduated from pump.fun' : 'is ' + pc(cv.progress) + ' of the way up its curve') + (cv.marketCapSol != null ? ', with a market cap of about ' + fmt(cv.marketCapSol, cv.marketCapSol >= 100 ? 0 : 2) + ' SOL' : ''));
+    if (cv) parts.push((cv.complete ? 'has graduated from the bonding curve' : 'is ' + pc(cv.progress) + ' of the way up its curve') + (cv.marketCapSol != null ? ', with a market cap of about ' + fmt(cv.marketCapSol, cv.marketCapSol >= 100 ? 0 : 2) + ' SOL' : ''));
     if (oc.holderCount != null) parts.push(fmt(oc.holderCount, 0) + (oc.holderCountCapped ? '+' : '') + ' wallets hold it');
     if (oc.devHoldPct != null) parts.push('the dev holds ' + pc(oc.devHoldPct));
     if (oc.top10Pct != null) parts.push('the top ten wallets hold ' + pc(oc.top10Pct));
@@ -148,7 +148,7 @@ function statusReport(agent, coin, onchain, now, watch) {
   const cv = oc.curve;
   if (coin && coin.launchedAt) add('age', 'info', 'Launched ' + ago((now || Date.now()) - coin.launchedAt) + '.');
   if (cv) {
-    if (cv.complete) add('curve', 'good', 'The bonding curve is complete, so the coin has graduated from pump.fun.');
+    if (cv.complete) add('curve', 'good', 'The bonding curve is complete, so the coin has graduated.');
     else {
       add('curve', 'info', 'The curve is ' + pc(cv.progress) + ' full, with ' + fmt(cv.raisedSol, 2) + ' SOL raised.');
       const m = MARKS.find((x) => cv.progress >= x);

@@ -22,6 +22,8 @@ const CHALLENGE_TTL = 5 * 60 * 1000;
 const HOLD_TTL = 15 * 60 * 1000; // how long a launch session lasts
 const PUMP_PROGRAM = '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P';
 const RETRY_MS = Number(process.env.LAUNCH_RETRY_MS) || 1500; // wait between looks for a fresh launch on the chain
+// Raydium's own LaunchLab platform config, used until PLATFORM_ID names ogBit's own (create one from the same wallet as in Vert Pad, or on Raydium).
+const RAYDIUM_PLATFORM = { mainnet: '4Bu96XjU84XjPDSpveTVf6LYGCkfW5FK7SNkREWcEfV4', devnet: '2Jx4KTDrVSdWNazuGpcA8n3ZLTRGGBDxAWhuKe2Xcj2a' };
 const PLATFORM_BPS = 500; // 5% of the coin's creator fees go to PLATFORM_WALLET, 95% to the launcher
 
 // Settings are read on each request so they can be changed in Railway without code edits.
@@ -32,6 +34,9 @@ const cfg = () => ({
     tokenCa: B58_RE.test((process.env.TOKEN_CA || '').trim()) ? process.env.TOKEN_CA.trim() : '',
   platformWallet: B58_RE.test((process.env.PLATFORM_WALLET || '').trim()) ? process.env.PLATFORM_WALLET.trim() : '',
   maxBuy: process.env.CLUSTER === 'mainnet' ? 10 : 5,
+  // Which launchpad coins are made on: pump.fun (default) or Raydium LaunchLab (VENUE=launchlab).
+  venue: String(process.env.VENUE || '').trim().toLowerCase() === 'launchlab' ? 'launchlab' : 'pump',
+  platformId: B58_RE.test((process.env.PLATFORM_ID || '').trim()) ? process.env.PLATFORM_ID.trim() : '',
   // The founder wallet: its launches open GMGN, and it keeps all creator fees on its own coins.
   founderWallet: B58_RE.test((process.env.FOUNDER_WALLET || '').trim()) ? process.env.FOUNDER_WALLET.trim() : '',
 });
@@ -182,11 +187,12 @@ function stateApi(res, wallet) {
   const c = cfg(), d = loadBook(c);
   const list = Object.keys(d.launched).map((k) => d.launched[k]).sort((x, y) => y.at - x.at);
   send(res, 200, {
-    cluster: c.cluster, maxBuy: c.maxBuy, count: list.length, ca: c.tokenCa || null,
+    cluster: c.cluster, venue: c.venue, maxBuy: c.maxBuy, count: list.length, ca: c.tokenCa || null,
+    launchlab: c.venue === 'launchlab' ? { program: chain.PROGRAMS[c.cluster], platformId: c.platformId || RAYDIUM_PLATFORM[c.cluster], ownPlatform: !!c.platformId } : null,
     launches: list.slice(0, 50).map((r) => ({ name: r.name, symbol: r.symbol, mint: r.mint, at: r.at, dev: r.wallet ? shortAddr(r.wallet) : '', image: r.img || '' })),
     mine: B58_RE.test(wallet || '') ? list.filter((r) => r.wallet === wallet).map((r) => ({ mint: r.mint, symbol: r.symbol, name: r.name, split: !!r.split })) : [],
     founder: c.founderWallet ? { short: shortAddr(c.founderWallet) } : null,
-    platform: c.platformWallet ? { wallet: c.platformWallet, bps: PLATFORM_BPS } : null,
+    platform: c.venue === 'pump' && c.platformWallet ? { wallet: c.platformWallet, bps: PLATFORM_BPS } : null,
   });
 }
 
@@ -263,7 +269,8 @@ async function createMetadata(req, res) {
 
 // Reads a launch transaction from the chain and checks it: it succeeded, the new coin signed it, and it used the pump.fun program.
 // Returns the wallet that paid for it (the first signer).
-async function verifyLaunch(c, sig, mint) {
+async function verifyLaunch(c, sig, mint, venue) {
+  venue = venue || c.venue;
   // Ask the configured node first, then the public one for this network, so one lagging or wrong node cannot block a listing.
   const urls = [rpcUrl(c)];
   const pub = c.cluster === 'devnet' ? 'https://api.devnet.solana.com' : 'https://api.mainnet-beta.solana.com';
@@ -290,8 +297,13 @@ async function verifyLaunch(c, sig, mint) {
   let keys = ((msg && msg.accountKeys) || []).slice();
   if (tx.meta && tx.meta.loadedAddresses) keys = keys.concat(tx.meta.loadedAddresses.writable || [], tx.meta.loadedAddresses.readonly || []);
   const signers = keys.slice(0, (msg && msg.header && msg.header.numRequiredSignatures) || 1);
+  if (venue === 'launchlab') {
+    const program = chain.PROGRAMS[c.cluster];
+    if (!signers.includes(mint) || !keys.includes(program) || !keys.includes(chain.poolFor(mint, program))) return { error: 'That transaction is not a Raydium LaunchLab launch for this coin.' };
+    return { wallet: signers[0], signers, venue };
+  }
   if (!signers.includes(mint) || !keys.includes(PUMP_PROGRAM)) return { error: 'That transaction is not a pump.fun launch for this coin.' };
-  return { wallet: signers[0], signers };
+  return { wallet: signers[0], signers, venue };
 }
 
 // Step 3 (after the launch lands): the server checks the transaction on the chain, then lists the coin.
@@ -305,11 +317,11 @@ async function launched(req, res) {
   if (Object.values(a.d.launched).some((l) => l.mint === mint)) return send(res, 409, { error: 'That coin is already listed.' });
   const vr = await verifyLaunch(a.c, sig, mint);
   if (vr.error) return send(res, 422, { error: vr.error });
-  if (vr.wallet !== a.hold.wallet || !vr.signers.includes(a.hold.wallet)) return send(res, 422, { error: 'That transaction is not a pump.fun launch by your wallet for this coin.' });
+  if (vr.wallet !== a.hold.wallet || !vr.signers.includes(a.hold.wallet)) return send(res, 422, { error: 'That transaction is not a launch by your wallet for this coin.' });
   const p = a.hold.pending || {};
   const d = loadBook(a.c); // re-read before writing
   const id = nextId(d);
-  d.launched[id] = { mint, signature: sig, wallet: a.hold.wallet, name: p.name || '', symbol: p.symbol || '', uri: p.uri || '', img: p.img || '', at: Date.now(), split: !!text(b.splitSignature, 120), founder: !!a.c.founderWallet && a.hold.wallet === a.c.founderWallet };
+  d.launched[id] = { venue: vr.venue, mint, signature: sig, wallet: a.hold.wallet, name: p.name || '', symbol: p.symbol || '', uri: p.uri || '', img: p.img || '', at: Date.now(), split: !!text(b.splitSignature, 120), founder: !!a.c.founderWallet && a.hold.wallet === a.c.founderWallet };
   delete d.holds[a.slot];
   saveBook(a.c, d);
   send(res, 200, { ok: true });
@@ -350,7 +362,7 @@ async function coinInfo(res, mint) {
   let onchain;
   if (hit && Date.now() - hit.at < 45000) onchain = hit.data;
   else {
-    onchain = await chain.coinChain((method, params) => rpc(c, method, params), mint, f.rec.wallet, rpcUrl(c));
+    onchain = await chain.coinChain((method, params) => rpc(c, method, params), mint, f.rec.wallet, rpcUrl(c), f.rec.venue === 'launchlab' ? chain.PROGRAMS[c.cluster] : undefined);
     coinCache.set(key, { at: Date.now(), data: onchain });
     watchUpdate(c, mint, onchain, Date.now());
     if (coinCache.size > 200) coinCache.delete(coinCache.keys().next().value);
@@ -359,8 +371,8 @@ async function coinInfo(res, mint) {
   const mm = /\/metadata\/([a-f0-9]{16})\.json$/.exec(f.rec.uri || '');
   if (mm) { try { meta = JSON.parse(fs.readFileSync(path.join(META_DIR, mm[1] + '.json'), 'utf8')); } catch (e) { /* no metadata file */ } }
   send(res, 200, {
-    cluster: c.cluster, mint, founder: !!f.rec.founder, name: f.rec.name, symbol: f.rec.symbol, dev: f.rec.wallet, image: f.rec.img || '',
-    launchedAt: f.rec.at, signature: f.rec.signature, feeSplit: !!f.rec.split, platformBps: c.platformWallet ? PLATFORM_BPS : 0,
+    cluster: c.cluster, mint, venue: f.rec.venue === 'launchlab' ? 'launchlab' : 'pump', founder: !!f.rec.founder, name: f.rec.name, symbol: f.rec.symbol, dev: f.rec.wallet, image: f.rec.img || '',
+    launchedAt: f.rec.at, signature: f.rec.signature, feeSplit: !!f.rec.split, platformBps: f.rec.venue !== 'launchlab' && c.platformWallet ? PLATFORM_BPS : 0,
     description: meta.description || '', twitter: meta.twitter || '', website: meta.website || '', onchain,
     report: statusReport(REPORT, { launchedAt: f.rec.at, symbol: f.rec.symbol }, onchain, Date.now(), watchLoad(c).d[mint] || null),
   });
@@ -395,7 +407,7 @@ async function adminAttach(req, res) {
   if (vr.error) return send(res, 422, { error: vr.error });
   const name = text(b.name, 32), symbol = text(b.symbol, 10);
   if (!name || !/^[A-Za-z0-9$._-]{1,10}$/.test(symbol)) return send(res, 400, { error: 'Add the coin name and ticker.' });
-  d.launched[nextId(d)] = { mint, signature: sig, wallet: vr.wallet, name, symbol, uri: '', img: '', at: Date.now(), split: !!b.split, founder: !!c.founderWallet && vr.wallet === c.founderWallet };
+  d.launched[nextId(d)] = { venue: vr.venue, mint, signature: sig, wallet: vr.wallet, name, symbol, uri: '', img: '', at: Date.now(), split: !!b.split, founder: !!c.founderWallet && vr.wallet === c.founderWallet };
   saveBook(c, d);
   send(res, 200, { ok: true });
 }

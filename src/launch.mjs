@@ -599,3 +599,6 @@ export async function createCoin({ cluster, wallet, user, name, symbol, uri, dev
   }
   return result;
 }
+
+// Raydium LaunchLab venue (used when the server's VENUE is launchlab).
+export { launchLabCoin, launchLabFees, launchLabClaim } from './launchlab.mjs';
