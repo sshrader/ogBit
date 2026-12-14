@@ -40,6 +40,7 @@
       <div class="in"><table class="form"><tbody>
         <tr><td class="k"><label for="buy">Your First Buy</label></td><td><input type="text" id="buy" class="short" value="0.1" inputmode="decimal"> SOL</td><td class="h" id="buyhint">0 to 5 SOL, in the same transaction as the launch</td></tr>
         <tr><td class="k">Creator Fees</td><td><select id="feemode"><option value="me">To me (creator)</option><option value="holders">To token holders</option></select><div id="feeval" style="margin-top:4px;font-size:12px"></div></td><td class="h" id="feehint">Earned on every trade of your coin</td></tr>
+        <tr id="afterrow"><td class="k"><label for="afterlaunch">After Launch</label></td><td><select id="afterlaunch"><option value="">Stay on this page</option><option value="gmgn">Open this coin on GMGN</option><option value="padre">Open this coin on Padre</option></select></td><td class="h">Mainnet only. Opens a new tab. Allow pop-ups for this site.</td></tr>
       </tbody></table></div>
     </div>
 
@@ -176,7 +177,7 @@
   function setFeeText(){
     var f=$('feeinfo'),isF=!!(st&&st.founder&&pubkey&&short(pubkey)===st.founder.short);
     if(!st)return;
-    $('feemode').hidden=LL();
+    $('feemode').hidden=LL();$('afterrow').hidden=st.cluster!=='mainnet';
     if(LL()){$('feeval').textContent='Set by the launchpad (Raydium LaunchLab)';$('feehint').textContent='A platform fee and your creator fee come out of each trade. Claim yours on the My Fees tab.';f.hidden=true;return}
     if(st.platform&&!isF){var pct=st.platform.bps/100;$('feeval').textContent=(100-pct)+'% you · '+pct+'% ogBit';$('feehint').textContent='You approve the split in your wallet right after the launch';
       f.hidden=false;f.textContent='';var b=el('b',null,'CREATOR FEES: ');f.appendChild(b);f.appendChild(document.createTextNode('Of the creator fees earned on trades of your coin, '+(100-pct)+'% go to you and '+pct+'% to ogBit. The split is set by your wallet signature after the launch.'))}
@@ -316,7 +317,11 @@
     var token=null,gm=null;
     // Founder wallet on mainnet: open a tab now (while the click still counts), point it at GMGN once the coin exists.
     var isFounderWallet=!!(st.founder&&pubkey&&short(pubkey)===st.founder.short);
-    if(isFounderWallet&&st.cluster==='mainnet'){try{gm=window.open('about:blank','_blank')}catch(e){gm=null}}
+    // Trading sites a coin can be opened on after launch. The mint address goes on the end. Mainnet only.
+    var SITES={gmgn:{name:'GMGN',url:'https://gmgn.ai/sol/token/'},padre:{name:'Padre',url:'https://trade.padre.gg/trade/solana/'}};
+    var pick=$('afterlaunch').value,site=st.cluster==='mainnet'?(SITES[pick]?pick:(isFounderWallet?'gmgn':'')):'';
+    if(site){try{gm=window.open('about:blank','_blank')}catch(e){gm=null}
+      if(gm){try{gm.document.title='Waiting for $'+sym;gm.document.body.style.cssText='font:16px sans-serif;padding:24px';gm.document.body.textContent='Waiting for $'+sym+' to launch. Approve it in your wallet; this tab then opens '+SITES[site].name+'.'}catch(e8){}}}
     try{
       if(!pubkey){await connect();if(!pubkey)return}
       var p=phantom();
@@ -367,12 +372,12 @@
       }
       // Open the coin page, under the steps.
       if(B58.test(M)){var cpb=el('div');cpb.style.marginTop='10px';var ca=el('a','btn go','Open coin page');ca.href='/coin/'+M;cpb.appendChild(ca);box.appendChild(cpb)}
-      if(isFounderWallet&&st.cluster==='mainnet'){
-        var gu='https://gmgn.ai/sol/token/'+M,opened=false;
+      if(site){
+        var gu=SITES[site].url+M,opened=false;
         try{if(gm&&!gm.closed){try{gm.opener=null}catch(e7){}gm.location.href=gu;opened=true}}catch(e5){}
         var gw=el('div');gw.style.marginTop='10px';
-        var ga=el('a','btn',opened?'GMGN opened in a new tab. Open it again':'Open on GMGN');ga.href=gu;ga.target='_blank';ga.rel='noopener';gw.appendChild(ga);
-        if(!opened){var gn=el('div','note','Your browser did not open GMGN by itself (pop-ups are often blocked). Press the button, and allow pop-ups for this site to have it open on its own next time.');gn.style.marginTop='6px';gw.appendChild(gn)}
+        var ga=el('a','btn',opened?SITES[site].name+' opened in a new tab. Open it again':'Open on '+SITES[site].name);ga.href=gu;ga.target='_blank';ga.rel='noopener';gw.appendChild(ga);
+        if(!opened){var gn=el('div','note','Your browser did not open '+SITES[site].name+' by itself (pop-ups are often blocked). Press the button, and allow pop-ups for this site to have it open on its own next time.');gn.style.marginTop='6px';gw.appendChild(gn)}
         box.appendChild(gw);gm=null;
       }
       box.classList.add('on');$('review').hidden=true;refresh();
