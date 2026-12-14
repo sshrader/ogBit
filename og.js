@@ -1,5 +1,5 @@
 'use strict';
-// ogBit's own icon (apple-touch-icon and favicon.ico): an embossed orange coin, drawn pixel by pixel. Plain JS, no libraries.
+// Epoch One's own icon (apple-touch-icon and favicon.ico): an embossed orange coin, drawn pixel by pixel. Plain JS, no libraries.
 const { encodePng } = require('./png');
 
 // ---- the symbols, as yes/no shapes on a plane from -1 to 1 (up is positive) ----

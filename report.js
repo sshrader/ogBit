@@ -44,7 +44,7 @@ const ABILITY_FN = {
   WARDEN(c) {
     const { oc, cv } = c;
     if (!cv) return [{ level: 'info', text: 'Sell Impact could not read the curve just now.' }];
-    if (cv.complete) return [{ level: 'info', text: 'The coin has graduated, so its liquidity now sits in a pool that ogBit cannot read yet.' }];
+    if (cv.complete) return [{ level: 'info', text: 'The coin has graduated, so its liquidity now sits in a pool that Epoch One cannot read yet.' }];
     if (cv.vSol == null || !oc.supply) return [{ level: 'info', text: 'Sell Impact needs the curve’s reserves and could not read them.' }];
     const o = [{ level: 'info', text: 'The curve holds about ' + fmt(cv.raisedSol, 2) + ' SOL of real liquidity.' }];
     const sell = (pct) => { const amt = pct / 100 * oc.supply, k = cv.vSol * cv.vTok, out = cv.vSol - k / (cv.vTok + amt), after = (cv.vSol - out) / (cv.vTok + amt), drop = (1 - after / (cv.vSol / cv.vTok)) * 100; return { out: Math.min(out, cv.raisedSol), drop }; };
@@ -175,7 +175,7 @@ function statusReport(agent, coin, onchain, now, watch) {
   const sorted = lines.map((l, i) => ({ l, i })).sort((a, b) => (order(a.l) - order(b.l)) || (a.i - b.i)).map((x) => x.l);
   const warns = sorted.filter((l) => l.level === 'warn').length;
   const status = warns ? 'attention' : 'steady';
-  const who = agent ? (agent.role === 'REPORT' ? agent.name : agent.name + ' (' + agent.role.toLowerCase() + ')') : 'ogBit';
+  const who = agent ? (agent.role === 'REPORT' ? agent.name : agent.name + ' (' + agent.role.toLowerCase() + ')') : 'Epoch One';
   const headline = warns ? who + ' has ' + warns + ' thing' + (warns === 1 ? '' : 's') + ' to flag.' : who + ' sees nothing to flag.';
   const nowMs = now || Date.now();
   const ability = agent && agent.ability ? { name: agent.ability.name, does: agent.ability.does, lines: abilityReport((agent.ability && agent.ability.fn) || agent.role, { oc, cv, w: watch || null, now: nowMs, launched: coin && coin.launchedAt }) } : null;

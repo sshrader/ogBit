@@ -87,7 +87,7 @@ function check(label, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + label 
   check('the old badge, 3D and cave routes are gone', (await fetch(base + '/api/preview/1.png')).status === 404 && (await fetch(base + '/cave.js')).status === 404 && (await fetch(base + '/api/bears')).status === 404);
   check('the old admin launch page is gone', (await fetch(base + '/launch')).status === 404);
   const home = await fetch(base + '/');
-  check('home page is ogBit', home.status === 200 && (await home.text()).includes('ogBit'));
+  check('home page is Epoch One', home.status === 200 && (await home.text()).includes('Epoch One'));
   const icon = await fetch(base + '/apple-touch-icon.png'), ib = Buffer.from(await icon.arrayBuffer());
   check('the site icon is a PNG', icon.status === 200 && ib.subarray(1, 4).toString() === 'PNG' && ib.readUInt32BE(16) === 180);
 
@@ -180,7 +180,7 @@ function check(label, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + label 
   check('coin page data has the launch details', r.status === 200 && cj.name === 'Honey' && cj.symbol === 'HONEY' && cj.dev === a.address && cj.feeSplit === true && cj.platformBps === 500 && /^\/images\//.test(cj.image) && cj.founder === false, JSON.stringify(cj).slice(0, 200));
   check('coin page data has supply and the bonding curve', cj.onchain.supply === 1000000000 && cj.onchain.curve && Math.abs(cj.onchain.curve.progress - 12.6) < 0.1 && cj.onchain.curve.raisedSol === 10 && cj.onchain.curve.marketCapSol > 0, JSON.stringify(cj.onchain.curve));
   check('coin page data has holders, the dev share and top 10 without the curve', cj.onchain.holders.length === 3 && cj.onchain.holders[0].isCurve && cj.onchain.holders[1].isDev && cj.onchain.devHoldPct === 5 && cj.onchain.top10Pct === 7, JSON.stringify(cj.onchain).slice(0, 300));
-  check('coin page data has a report built from the chain numbers', cj.report && /^ogBit /.test(cj.report.headline) && cj.report.lines.some((l) => l.kind === 'curve' && /12\.6% full/.test(l.text)) && cj.report.lines.some((l) => l.kind === 'dev' && /holds 5% of the supply/.test(l.text)) && cj.report.status === 'steady' && /not advice/.test(cj.report.note), JSON.stringify(cj.report).slice(0, 300));
+  check('coin page data has a report built from the chain numbers', cj.report && /^Epoch One /.test(cj.report.headline) && cj.report.lines.some((l) => l.kind === 'curve' && /12\.6% full/.test(l.text)) && cj.report.lines.some((l) => l.kind === 'dev' && /holds 5% of the supply/.test(l.text)) && cj.report.status === 'steady' && /not advice/.test(cj.report.note), JSON.stringify(cj.report).slice(0, 300));
   check('every coin page runs the full check', cj.report.ability && cj.report.ability.name === 'Full check' && cj.report.ability.lines.length === 11);
   check('an unknown coin has no page', (await fetch(base + '/api/coin/' + b58encode(crypto.randomBytes(32)))).status === 404);
   r = await fetch(base + '/coin/' + mint);
@@ -223,13 +223,13 @@ function check(label, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + label 
   check('the founder is shown without the full wallet', fs0.founder.short === f.address.slice(0, 4) + '…' + f.address.slice(-4) && !JSON.stringify(fs0).includes(f.address));
   const xf = await reserve(f);
   check('the founder wallet is told it is the founder', xf.status === 200 && xf.json.founder === true && (await reserve(c)).json.founder === false, JSON.stringify(xf.json));
-  r = await meta({ name: 'ogBit', symbol: 'OGB', description: 'ogBit coin', logo: coinImg(128) }, xf.json.token);
+  r = await meta({ name: 'Epoch One', symbol: 'OGB', description: 'Epoch One coin', logo: coinImg(128) }, xf.json.token);
   check('the founder uploads an image like everyone else', r.status === 201);
   const fmint = b58encode(crypto.randomBytes(32)), fs4 = sigOf(); txs[fs4] = launchTx(f.address, fmint);
   r = await post('/api/launched', { mint: fmint, signature: fs4 }, xf.json.token);
   check('the founder launch is listed', r.status === 200);
   cj = await (await fetch(base + '/api/coin/' + fmint)).json();
-  check('the founder coin page data is marked as the founder', cj.founder === true && cj.name === 'ogBit');
+  check('the founder coin page data is marked as the founder', cj.founder === true && cj.name === 'Epoch One');
   // listing a coin that is already on the chain (when the automatic listing failed)
   const amint = b58encode(crypto.randomBytes(32)), asig = sigOf(); txs[asig] = launchTx(c.address, amint);
   r = await post('/api/admin/attach', { mint: amint, signature: asig, name: 'Late', symbol: 'LATE' }, 'wrong');

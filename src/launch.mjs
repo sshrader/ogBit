@@ -536,7 +536,7 @@ export async function createCoin({ cluster, wallet, user, name, symbol, uri, dev
     await phase(step, 'Holder rewards check', async (done) => {
       const probe = (flag) => PUMP_SDK.createV2Instruction({ mint: Keypair.generate().publicKey, name, symbol, uri, creator: userKey, user: userKey, mayhemMode: false, holderReward: flag });
       const [off, on] = [await probe(false), await probe(true)];
-      if (!on || !off || !(on.data.length > off.data.length)) throw new Error('This build of ogBit cannot create holder rewards coins yet. Nothing was sent. Launch with creator fees to you instead.');
+      if (!on || !off || !(on.data.length > off.data.length)) throw new Error('This build of Epoch One cannot create holder rewards coins yet. Nothing was sent. Launch with creator fees to you instead.');
       done('ok', 'Creator fees will go to token holders. This cannot be changed later.');
     });
   }

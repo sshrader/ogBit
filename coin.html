@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Coin · ogBit</title>
+<title>Coin · Epoch One</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <div class="band">
-  <a href="/"><h1><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f7931a"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#cg)" stroke="#9b5200" stroke-width="3"/><circle cx="32" cy="32" r="22" fill="none" stroke="#b86a08" stroke-width="2"/><polygon points="32,15 46.5,23.5 46.5,40.5 32,49 17.5,40.5 17.5,23.5" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#fff3d6"/></svg>ogBit Coin Launchpad</h1></a>
+  <a href="/"><h1><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f7931a"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#cg)" stroke="#9b5200" stroke-width="3"/><circle cx="32" cy="32" r="22" fill="none" stroke="#b86a08" stroke-width="2"/><polygon points="32,15 46.5,23.5 46.5,40.5 32,49 17.5,40.5 17.5,23.5" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#fff3d6"/></svg>Epoch One Coin Launchpad</h1></a>
 </div>
 <div class="card coin">
   <div class="toprow">
@@ -18,7 +18,7 @@
     <div class="side"><span class="net">Network <b id="net">Solana Devnet</b></span></div>
   </div>
   <div class="body">
-<div id="err" class="welcome"><b>That coin is not on ogBit.</b><p>Only coins launched here have a page. <a href="/#launches">See the Launches list</a>.</p></div>
+<div id="err" class="welcome"><b>That coin is not on Epoch One.</b><p>Only coins launched here have a page. <a href="/#launches">See the Launches list</a>.</p></div>
 
 <div id="page" hidden>
   <section class="hero">
@@ -50,11 +50,11 @@
   <h2>Dev and launch</h2>
   <div class="box"><dl class="kv" id="dev"></dl></div>
 
-  <p class="fine">Numbers are read from the chain and refresh every minute. They describe this coin now and do not predict anything. A coin can lose all of its value. The report only reads and reports public numbers: it does not trade, hold funds or predict anything. ogBit does not vouch for any coin launched here. Nothing here is financial advice.</p>
+  <p class="fine">Numbers are read from the chain and refresh every minute. They describe this coin now and do not predict anything. A coin can lose all of its value. The report only reads and reports public numbers: it does not trade, hold funds or predict anything. Epoch One does not vouch for any coin launched here. Nothing here is financial advice.</p>
 </div>
   </div>
 </div>
-<div class="foot"><span class="l">ogBit Coin Launchpad</span><span><a href="/">Create a coin</a></span></div>
+<div class="foot"><span class="l">Epoch One Coin Launchpad</span><span><a href="/">Create a coin</a></span></div>
 
 <script>
 (function(){
@@ -72,12 +72,12 @@
 
   function draw(j){
     var main=j.cluster==='mainnet',oc=j.onchain||{},cv=oc.curve;
-    document.title=j.name+' ($'+j.symbol+') · ogBit';
+    document.title=j.name+' ($'+j.symbol+') · Epoch One';
     var n=$('net');n.textContent=main?'Solana Mainnet':'Solana Devnet';n.className=main?'main':'';
     $('pic').src=/^\/images\/[a-f0-9]{16}\.png$/.test(j.image||'')?j.image:'/favicon.svg';$('pic').alt=j.name;
     $('name').textContent=j.name;$('tick').textContent='$'+j.symbol;
     var chips=$('chips');chips.textContent='';
-    if(j.founder)chips.appendChild(el('span','chip good','Launched by the ogBit founder wallet'));
+    if(j.founder)chips.appendChild(el('span','chip good','Launched by the Epoch One founder wallet'));
     chips.appendChild(el('span','chip'+(cv&&cv.complete?' good':''),cv?(cv.complete?'Graduated':'On the bonding curve'):'Curve not read'));
     $('desc').textContent=j.description||'';
     var ab=$('agentbox');ab.textContent='';
@@ -124,7 +124,7 @@
     row('Dev holding',function(dd){dd.textContent=oc.devHoldPct==null?'not read':pct(oc.devHoldPct)+' of supply'});
     row('Launched',function(dd){dd.textContent=new Date(j.launchedAt).toLocaleString()});
     row('Launch transaction',function(dd){var a=el('a',null,j.signature.slice(0,8)+'…');a.href='https://explorer.solana.com/tx/'+j.signature+(main?'':'?cluster=devnet');a.target='_blank';a.rel='noopener';dd.appendChild(a)});
-    row('Creator fee split',function(dd){dd.textContent=j.founder?'Founder coin: all creator fees go to the founder wallet':j.platformBps?(j.feeSplit?'Signed: '+(100-j.platformBps/100)+'% to the dev, '+(j.platformBps/100)+'% to ogBit':'Not signed by the dev. All creator fees go to the dev.'):'All creator fees go to the dev'});
+    row('Creator fee split',function(dd){dd.textContent=j.founder?'Founder coin: all creator fees go to the founder wallet':j.platformBps?(j.feeSplit?'Signed: '+(100-j.platformBps/100)+'% to the dev, '+(j.platformBps/100)+'% to Epoch One':'Not signed by the dev. All creator fees go to the dev.'):'All creator fees go to the dev'});
     row('Mint',function(dd){dd.textContent=j.mint});
     $('page').hidden=false;
   }

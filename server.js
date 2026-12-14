@@ -1,5 +1,5 @@
 'use strict';
-// ogBit: anyone can launch a pump.fun coin. The launcher uploads a coin image, signs everything from their own wallet and pays the fees.
+// Epoch One: anyone can launch a pump.fun coin. The launcher uploads a coin image, signs everything from their own wallet and pays the fees.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -22,7 +22,7 @@ const CHALLENGE_TTL = 5 * 60 * 1000;
 const HOLD_TTL = 15 * 60 * 1000; // how long a launch session lasts
 const PUMP_PROGRAM = '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P';
 const RETRY_MS = Number(process.env.LAUNCH_RETRY_MS) || 1500; // wait between looks for a fresh launch on the chain
-// Raydium's own LaunchLab platform config, used until PLATFORM_ID names ogBit's own (create one from the same wallet as in Vert Pad, or on Raydium).
+// Raydium's own LaunchLab platform config, used until PLATFORM_ID names Epoch One's own (create one from the same wallet as in Vert Pad, or on Raydium).
 const RAYDIUM_PLATFORM = { mainnet: '4Bu96XjU84XjPDSpveTVf6LYGCkfW5FK7SNkREWcEfV4', devnet: '2Jx4KTDrVSdWNazuGpcA8n3ZLTRGGBDxAWhuKe2Xcj2a' };
 const PLATFORM_BPS = 500; // 5% of the coin's creator fees go to PLATFORM_WALLET, 95% to the launcher
 
@@ -72,7 +72,7 @@ function verifySignature(wallet, message, sigB64) {
 
 const challenges = new Map();
 function challengeMessage(wallet, nonce, expires) {
-  return 'ogBit Launch\nSign to prove you own this wallet. This sends no transaction and costs nothing.\nWallet: ' + wallet + '\nNonce: ' + nonce + '\nExpires: ' + new Date(expires).toISOString();
+  return 'Epoch One Launch\nSign to prove you own this wallet. This sends no transaction and costs nothing.\nWallet: ' + wallet + '\nNonce: ' + nonce + '\nExpires: ' + new Date(expires).toISOString();
 }
 
 const hits = new Map();
@@ -158,7 +158,7 @@ const holdFor = (d, token) => { for (const k of Object.keys(d.holds)) if (d.hold
 const nextId = (d) => String(Object.keys(d.launched).reduce((m, k) => Math.max(m, Number(k) || 0), 0) + 1);
 const FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f7931a"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#g)" stroke="#9b5200" stroke-width="3"/><circle cx="32" cy="32" r="22" fill="none" stroke="#b86a08" stroke-width="2"/><polygon points="32,15 46.5,23.5 46.5,40.5 32,49 17.5,40.5 17.5,23.5" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#fff3d6"/></svg>';
 // every coin page gets the same full check
-const REPORT = { name: 'ogBit', role: 'REPORT', ability: ABILITIES.FLAGSHIP };
+const REPORT = { name: 'Epoch One', role: 'REPORT', ability: ABILITIES.FLAGSHIP };
 const shortAddr = (a) => a.slice(0, 4) + '…' + a.slice(-4);
 
 // BTC / SOL spot prices for the header ticker (cached 30s, tries several free sources)
@@ -328,14 +328,14 @@ async function launched(req, res) {
 }
 
 
-// ---- A coin's page: what ogBit knows (dev, image, links) plus the chain's public numbers, cached briefly ----
+// ---- A coin's page: what Epoch One knows (dev, image, links) plus the chain's public numbers, cached briefly ----
 const coinCache = new Map();
 function findLaunched(c, mint) {
   const d = loadBook(c);
   for (const k of Object.keys(d.launched)) if (d.launched[k].mint === mint) return { slot: k, rec: d.launched[k] };
   return null;
 }
-// What ogBit has seen on earlier visits to a coin's page: first look, highs and the times it crossed milestones.
+// What Epoch One has seen on earlier visits to a coin's page: first look, highs and the times it crossed milestones.
 // Kept per coin in a small file, so the checks that compare "now" with "before" have something real to compare.
 const watchFile = (c) => path.join(DATA_DIR, 'watch-' + c.cluster + '.json');
 const watchMem = new Map();
@@ -357,7 +357,7 @@ async function coinInfo(res, mint) {
   const c = cfg();
   if (!B58_RE.test(mint)) return send(res, 404, { error: 'No such coin.' });
   const f = findLaunched(c, mint);
-  if (!f) return send(res, 404, { error: 'That coin was not launched from ogBit.' });
+  if (!f) return send(res, 404, { error: 'That coin was not launched from Epoch One.' });
   const key = c.cluster + ':' + mint, hit = coinCache.get(key);
   let onchain;
   if (hit && Date.now() - hit.at < 45000) onchain = hit.data;
@@ -558,5 +558,5 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-if (require.main === module) server.listen(PORT, '0.0.0.0', () => console.log('ogBit listening on ' + PORT + ', data in ' + DATA_DIR));
+if (require.main === module) server.listen(PORT, '0.0.0.0', () => console.log('Epoch One listening on ' + PORT + ', data in ' + DATA_DIR));
 module.exports = server;

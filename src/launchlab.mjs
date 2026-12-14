@@ -1,4 +1,4 @@
-// Raydium LaunchLab side of ogBit: builds one launch, checks it, has the wallet approve it, sends it, and handles creator fees.
+// Raydium LaunchLab side of Epoch One: builds one launch, checks it, has the wallet approve it, sends it, and handles creator fees.
 // Used when the server's VENUE is launchlab. Bundled into dist/launch.js with the pump.fun code (see launch.mjs).
 import { ComputeBudgetProgram, Connection, Keypair, PublicKey, LAMPORTS_PER_SOL } from '@solana/web3.js';
 import { NATIVE_MINT, TOKEN_PROGRAM_ID, createCloseAccountInstruction, getAssociatedTokenAddressSync } from '@solana/spl-token';

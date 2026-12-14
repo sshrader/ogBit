@@ -1,5 +1,5 @@
 'use strict';
-// The checks ogBit runs on every coin page. Each one works from real, public chain numbers (fn names the report in report.js).
+// The checks Epoch One runs on every coin page. Each one works from real, public chain numbers (fn names the report in report.js).
 // None of them trades, holds funds or predicts a price.
 const ABILITIES = {
   HUNTER: { name: 'Launch Block Scan', fn: 'HUNTER', does: 'Finds the wallets that bought in the same block as the launch or the next, and how much of the supply they hold now.' },

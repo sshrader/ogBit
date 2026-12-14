@@ -1,4 +1,4 @@
-# ogBit
+# Epoch One
 
 The original coin launchpad, dressed as a 2011 website: a solid blue page, a serif title band with a yellow rule, one grey-bordered card with Step 1 / 2 / 3 boxes, and bevelled buttons. The layout follows a plain "create coin" form: Create Coin, Launches, Creator Fees and Launch Guide tabs, an optional contract-address bar, and a Review Coin Launch step before anything is signed.
 
@@ -32,7 +32,7 @@ Needs Node 20 or newer. The server itself uses no packages; only the browser lau
 | `RPC_URL` | Your private **mainnet** RPC URL (for example Helius). Used only when `CLUSTER=mainnet`. A Helius URL also gives full holder counts. |
 | `DEVNET_RPC_URL` | Optional private devnet endpoint. |
 | `VENUE` | `pump` (default) launches on pump.fun. `launchlab` launches on Raydium LaunchLab (SOL pair, graduates to Raydium CPMM). |
-| `PLATFORM_ID` | LaunchLab only. The LaunchLab platform account that earns the platform fee. If unset, Raydium's own platform is used, so ogBit earns nothing. A platform made from the same wallet in Vert Pad can be reused here. |
+| `PLATFORM_ID` | LaunchLab only. The LaunchLab platform account that earns the platform fee. If unset, Raydium's own platform is used, so Epoch One earns nothing. A platform made from the same wallet in Vert Pad can be reused here. |
 | `PLATFORM_WALLET` | pump.fun only: receives 5% of each coin's creator fees. If unset, there is no split. |
 | `FOUNDER_WALLET` | Launches from this wallet keep all fees and open GMGN on mainnet. |
 | `TOKEN_CA` | Optional. Shows a contract-address bar with a Copy button on the Create Coin tab. |
@@ -44,7 +44,7 @@ Needs Node 20 or newer. The server itself uses no packages; only the browser lau
 ## Notes
 
 - Starts on **devnet**. Set `CLUSTER=mainnet` only when you are ready for real SOL.
-- Names, tickers and descriptions go through a basic word filter only. ogBit does not vouch for any coin.
+- Names, tickers and descriptions go through a basic word filter only. Epoch One does not vouch for any coin.
 - Back up the data folder. It holds the launch list and every coin image.
 - Nothing here is financial advice.
 

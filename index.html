@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>ogBit Coin Launchpad</title>
+<title>Epoch One Coin Launchpad</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <div class="band">
-  <h1><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f7931a"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#cg)" stroke="#9b5200" stroke-width="3"/><circle cx="32" cy="32" r="22" fill="none" stroke="#b86a08" stroke-width="2"/><polygon points="32,15 46.5,23.5 46.5,40.5 32,49 17.5,40.5 17.5,23.5" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#fff3d6"/></svg>ogBit Coin Launchpad</h1>
+  <h1><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f7931a"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#cg)" stroke="#9b5200" stroke-width="3"/><circle cx="32" cy="32" r="22" fill="none" stroke="#b86a08" stroke-width="2"/><polygon points="32,15 46.5,23.5 46.5,40.5 32,49 17.5,40.5 17.5,23.5" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#fff3d6"/></svg>Epoch One Coin Launchpad</h1>
 </div>
 
 <div class="card">
@@ -23,7 +23,7 @@
   <!-- Create Coin -->
   <section id="tab-create">
     <div class="ca" id="cabar" hidden><span><b>CA:</b> <code id="catext"></code></span><button class="btn" id="cacopy" type="button">Copy CA</button></div>
-    <div class="welcome"><b>Welcome to ogBit!</b><p>Create your own coin in a few steps.</p><p><i>You sign everything in your own wallet and pay its network fees.</i></p></div>
+    <div class="welcome"><b>Welcome to Epoch One!</b><p>Create your own coin in a few steps.</p><p><i>You sign everything in your own wallet and pay its network fees.</i></p></div>
     <div class="notice" id="feeinfo" hidden></div>
 
     <div class="step">
@@ -89,7 +89,7 @@
   <!-- Creator fees -->
   <section id="tab-fees" hidden>
     <div class="sect"><h2>Creator Fees</h2>
-      <p>Every trade on your coin earns creator fees. Connect the wallet you launched from to see what is waiting. Coins launched with the ogBit fee split are paid out to you and ogBit together; the payout asks for your approval and you pay its small network fee.</p></div>
+      <p>Every trade on your coin earns creator fees. Connect the wallet you launched from to see what is waiting. Coins launched with the Epoch One fee split are paid out to you and Epoch One together; the payout asks for your approval and you pay its small network fee.</p></div>
     <div class="row" style="margin-top:0"><button class="btn go" id="feechk" type="button">Check My Fees</button></div>
     <div class="log" id="feelog"></div>
     <div id="feelist"></div>
@@ -104,17 +104,17 @@
         <li>Press <b>Review Coin Launch</b>, check the summary, then <b>Launch Coin</b>.</li>
         <li>Sign in your wallet. The coin is created together with your first buy.</li>
       </ol>
-      <p><b>Does ogBit hold my SOL?</b> No. You sign every transaction in your own wallet and pay its fees.</p>
-      <p><b>Can I try it first?</b> Yes. ogBit starts on devnet, which uses free test money. Switch to mainnet only when you are ready.</p>
-      <p><b>What happens to my image?</b> Your browser crops it to a square PNG. ogBit hosts it with your coin's metadata so wallets and the coin page can show it.</p>
+      <p><b>Does Epoch One hold my SOL?</b> No. You sign every transaction in your own wallet and pay its fees.</p>
+      <p><b>Can I try it first?</b> Yes. Epoch One starts on devnet, which uses free test money. Switch to mainnet only when you are ready.</p>
+      <p><b>What happens to my image?</b> Your browser crops it to a square PNG. Epoch One hosts it with your coin's metadata so wallets and the coin page can show it.</p>
       <p><b>What do coin pages show?</b> Every coin launched here has a page with its public numbers read from the chain: curve progress, holders, dev share and anything worth flagging.</p>
     </div>
   </section>
 
-  <p class="fine">Launching creates a real coin on Solana's <span id="fnet">devnet</span>. You sign every transaction in your own wallet and pay its fees; ogBit never holds your SOL. Your first buy goes in the same transaction as the launch, so nobody can buy before you. A coin can lose all of its value. ogBit does not vouch for any coin launched here. Nothing here is financial advice.</p>
+  <p class="fine">Launching creates a real coin on Solana's <span id="fnet">devnet</span>. You sign every transaction in your own wallet and pay its fees; Epoch One never holds your SOL. Your first buy goes in the same transaction as the launch, so nobody can buy before you. A coin can lose all of its value. Epoch One does not vouch for any coin launched here. Nothing here is financial advice.</p>
   </div>
 </div>
-<div class="foot"><span class="l">ogBit Coin Launchpad</span><span><a href="#launches" data-tab="launches">Launches</a> &middot; <a href="#guide" data-tab="guide">Launch Guide</a></span></div>
+<div class="foot"><span class="l">Epoch One Coin Launchpad</span><span><a href="#launches" data-tab="launches">Launches</a> &middot; <a href="#guide" data-tab="guide">Launch Guide</a></span></div>
 
 <script src="/launch.js"></script>
 <script>
@@ -179,11 +179,11 @@
     if(!st)return;
     $('feemode').hidden=LL();$('afterrow').hidden=st.cluster!=='mainnet';
     if(LL()){$('feeval').textContent='Set by the launchpad (Raydium LaunchLab)';$('feehint').textContent='A platform fee and your creator fee come out of each trade. Claim yours on the My Fees tab.';f.hidden=true;return}
-    if(st.platform&&!isF){var pct=st.platform.bps/100;$('feeval').textContent=(100-pct)+'% you · '+pct+'% ogBit';$('feehint').textContent='You approve the split in your wallet right after the launch';
-      f.hidden=false;f.textContent='';var b=el('b',null,'CREATOR FEES: ');f.appendChild(b);f.appendChild(document.createTextNode('Of the creator fees earned on trades of your coin, '+(100-pct)+'% go to you and '+pct+'% to ogBit. The split is set by your wallet signature after the launch.'))}
+    if(st.platform&&!isF){var pct=st.platform.bps/100;$('feeval').textContent=(100-pct)+'% you · '+pct+'% Epoch One';$('feehint').textContent='You approve the split in your wallet right after the launch';
+      f.hidden=false;f.textContent='';var b=el('b',null,'CREATOR FEES: ');f.appendChild(b);f.appendChild(document.createTextNode('Of the creator fees earned on trades of your coin, '+(100-pct)+'% go to you and '+pct+'% to Epoch One. The split is set by your wallet signature after the launch.'))}
     else{$('feeval').textContent='All to you';$('feehint').textContent=isF?'Founder launch: all creator fees go to your wallet':'Earned on every trade of your coin';f.hidden=true}
     if(holders()){$('feeval').textContent='All to token holders';$('feehint').textContent='Pump.fun pays holders automatically, so you earn no creator fees. Cannot be changed after launch.';
-      f.hidden=false;f.textContent='';f.appendChild(el('b',null,'HOLDER REWARDS: '));f.appendChild(document.createTextNode('Every trade\'s creator fee is paid to the people holding your coin (Pump.fun pays them out, there is nothing to claim). It is permanent, and neither you nor ogBit earn creator fees on this coin.'))}
+      f.hidden=false;f.textContent='';f.appendChild(el('b',null,'HOLDER REWARDS: '));f.appendChild(document.createTextNode('Every trade\'s creator fee is paid to the people holding your coin (Pump.fun pays them out, there is nothing to claim). It is permanent, and neither you nor Epoch One earn creator fees on this coin.'))}
   }
   function holders(){return !LL()&&$('feemode')&&$('feemode').value==='holders'}
   function LL(){return !!(st&&st.venue==='launchlab'&&st.launchlab)}
@@ -230,7 +230,7 @@
     $('rvimg').src=logoUrl;var L=$('rvlist');L.textContent='';
     function row(k,v){L.appendChild(el('dt',null,k));L.appendChild(el('dd',null,v))}
     row('Coin name',f.name);row('Ticker','$'+f.sym);row('Network',st.cluster==='mainnet'?'Solana Mainnet (real SOL)':'Solana Devnet (test SOL)');row('First buy',f.bv+' SOL');
-    row('Creator fees',LL()?'Set by the launchpad (Raydium LaunchLab), claim on My Fees':holders()?'All to token holders (permanent)':st.platform&&!isF?(100-st.platform.bps/100)+'% you · '+st.platform.bps/100+'% ogBit':'All to you');
+    row('Creator fees',LL()?'Set by the launchpad (Raydium LaunchLab), claim on My Fees':holders()?'All to token holders (permanent)':st.platform&&!isF?(100-st.platform.bps/100)+'% you · '+st.platform.bps/100+'% Epoch One':'All to you');
     if($('ds').value.trim())row('Description',$('ds').value.trim());
     $('review').hidden=false;$('review').scrollIntoView({behavior:'smooth',block:'nearest'});
   });
@@ -361,13 +361,13 @@
       var parts=[];
       if(LL())parts.push('Creator fees on this coin are set by the platform. Claim yours on the My Fees tab.');
       if(holders())parts.push('Creator fees on this coin go to token holders.');
-      if(sh)parts.push(out.splitError?'The fee split did NOT go through ('+out.splitError+'), so creator fees currently go only to you. ogBit expects its 5%, so please set the split from pump.fun.':'Creator fee split confirmed: '+(100-st.platform.bps/100)+'% you, '+(st.platform.bps/100)+'% ogBit.');
+      if(sh)parts.push(out.splitError?'The fee split did NOT go through ('+out.splitError+'), so creator fees currently go only to you. Epoch One expects its 5%, so please set the split from pump.fun.':'Creator fee split confirmed: '+(100-st.platform.bps/100)+'% you, '+(st.platform.bps/100)+'% Epoch One.');
       if(+bv>0)parts.push(out.atomic?'Your first buy landed in the same transaction as the launch.':'WARNING: the launch and your buy were separate transactions, so someone could have bought in between.'+(out.buyError?' The buy did not go through, see the log.':''));
       n.textContent=parts.join(' ');box.appendChild(n);
       if(listFailed){
         var rl=el('button','btn','Try listing the coin again');rl.type='button';rl.style.marginTop='8px';
         rl.onclick=async function(){rl.disabled=true;var s4=step('List the coin');var rr=await post('/api/launched',{mint:out.mint,signature:out.signature,splitSignature:out.splitSignature||''},token);
-          if(rr.ok){s4('ok','listed');rl.remove();refresh()}else{s4('warn',rr.json.error||'Still could not confirm. Your coin is live; the ogBit owner can list it.');rl.disabled=false}};
+          if(rr.ok){s4('ok','listed');rl.remove();refresh()}else{s4('warn',rr.json.error||'Still could not confirm. Your coin is live; the Epoch One owner can list it.');rl.disabled=false}};
         box.appendChild(rl);
       }
       // Open the coin page, under the steps.
