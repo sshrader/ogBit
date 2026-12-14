@@ -156,7 +156,10 @@ function loadBook(c) {
 function saveBook(c, d) { const f = bookFile(c); fs.writeFileSync(f + '.tmp', JSON.stringify(d)); fs.renameSync(f + '.tmp', f); }
 const holdFor = (d, token) => { for (const k of Object.keys(d.holds)) if (d.holds[k].token === token) return { slot: k, hold: d.holds[k] }; return null; };
 const nextId = (d) => String(Object.keys(d.launched).reduce((m, k) => Math.max(m, Number(k) || 0), 0) + 1);
-const FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f7931a"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#g)" stroke="#9b5200" stroke-width="3"/><circle cx="32" cy="32" r="22" fill="none" stroke="#b86a08" stroke-width="2"/><polygon points="32,15 46.5,23.5 46.5,40.5 32,49 17.5,40.5 17.5,23.5" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#fff3d6"/></svg>';
+// The site icon: the Epoch One coin (assets/). Falls back to a plain drawn coin if the files are missing.
+const readAsset = (f) => { try { return fs.readFileSync(path.join(__dirname, 'assets', f)); } catch (e) { return null; } };
+const FAVICON = readAsset('favicon.svg') || '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#f7931a" stroke="#9b5200" stroke-width="3"/></svg>';
+const ICON_180 = readAsset('icon-180.png'), ICON_64 = readAsset('icon-64.png');
 // every coin page gets the same full check
 const REPORT = { name: 'Epoch One', role: 'REPORT', ability: ABILITIES.FLAGSHIP };
 const shortAddr = (a) => a.slice(0, 4) + '…' + a.slice(-4);
@@ -550,7 +553,7 @@ const server = http.createServer(async (req, res) => {
       return res.end(fs.readFileSync(INDEX));
     }
     if (p === '/favicon.svg') { res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=3600' }); return res.end(FAVICON); }
-    if (p === '/favicon.ico' || p === '/apple-touch-icon.png') return send(res, 200, art.brandPng(p === '/favicon.ico' ? 64 : 180), { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=3600' });
+    if (p === '/favicon.ico' || p === '/apple-touch-icon.png') return send(res, 200, (p === '/favicon.ico' ? ICON_64 : ICON_180) || art.brandPng(p === '/favicon.ico' ? 64 : 180), { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=3600' });
     return send(res, 404, 'Not found');
   } catch (e) {
     console.error(e);
